@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
 
 	"github.com/andidu/golang-practicum-project-01/internal/model"
 	"github.com/andidu/golang-practicum-project-01/internal/service"
@@ -89,6 +90,25 @@ func (h GMHandler) HandleBalanceWithdraw(w http.ResponseWriter, r *http.Request)
 
 func (h GMHandler) HandleWithdrawals(w http.ResponseWriter, r *http.Request) {
 
+}
+
+// Works as a normal URL handler and returns bool, indicationg whether to continue with request (true) or stop (false).
+func (h GMHandler) VerifyAuthorization(w http.ResponseWriter, r *http.Request) bool {
+	var authHeader = r.Header.Get("Authorization")
+	parts := strings.Split(authHeader, " ")
+	if len(parts) != 2 || strings.EqualFold(parts[0], "Bearer") {
+		respondWithCode(w, http.StatusUnauthorized)
+		return false
+	}
+
+	ok, err := h.service.VerifyAuthorization(parts[1])
+
+	if err != nil || !ok {
+		respondWithCode(w, http.StatusUnauthorized)
+		return false
+	}
+
+	return true
 }
 
 func respondWithCode(w http.ResponseWriter, code int) {

@@ -1,12 +1,18 @@
 package router
 
 import (
+	"net/http"
+
 	"github.com/andidu/golang-practicum-project-01/internal/handler"
 	"github.com/go-chi/chi/v5"
 )
 
 func GMRouter(handler handler.GMHandler) *chi.Mux {
 	mux := chi.NewRouter()
+
+	mux.Use(func(h http.Handler) http.Handler {
+		return verifyAuthorisation(h, handler)
+	})
 
 	mux.Post("/api/user/register", handler.HandleRegistration)
 	mux.Post("/api/user/login", handler.HandleLogin)
@@ -17,4 +23,20 @@ func GMRouter(handler handler.GMHandler) *chi.Mux {
 	mux.Get("/api/user/withdrawals", handler.HandleWithdrawals)
 
 	return mux
+}
+
+func verifyAuthorisation(h http.Handler, gmH handler.GMHandler) http.Handler {
+	f := func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/user/register" || r.URL.Path == "/api/user/login" {
+			h.ServeHTTP(w, r)
+		} else {
+			shouldContinue := gmH.VerifyAuthorization(w, r)
+			if !shouldContinue {
+				return
+			} else {
+				h.ServeHTTP(w, r)
+			}
+		}
+	}
+	return http.HandlerFunc(f)
 }

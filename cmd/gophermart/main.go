@@ -17,7 +17,10 @@ func main() {
 		panic(fmt.Sprintf("can't initialize zap logger: %v", err))
 	}
 
-	flags := config.ParseGMConfig()
+	flags, err := config.ParseGMConfig()
+	if err != nil {
+		panic(err.Error())
+	}
 
 	service := service.NewService(flags.SecretKey)
 	handler := handler.NewHandler(service)
