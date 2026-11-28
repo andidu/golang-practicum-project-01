@@ -1,8 +1,13 @@
 package handler
 
 import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
 	"net/http"
 
+	"github.com/andidu/golang-practicum-project-01/internal/model"
 	"github.com/andidu/golang-practicum-project-01/internal/service"
 )
 
@@ -17,11 +22,53 @@ func NewHandler(service service.GMService) GMHandler {
 }
 
 func (h GMHandler) HandleRegistration(w http.ResponseWriter, r *http.Request) {
+	authData, err := parseAuthData(r)
+	if err != nil {
+		respondWithCode(w, http.StatusBadRequest)
+		return
+	}
 
+	token, err := h.service.NewUser(authData.Login, authData.Password)
+	if err != nil {
+		switch {
+		case errors.Is(err, service.ErrLoginTaken):
+			respondWithCodeAndMessage(w, http.StatusConflict, fmt.Sprintf("Login '%s' is already taken. Please, use another login", authData.Login))
+			return
+		case errors.Is(err, service.ErrInvalidCredsFormat):
+			respondWithCodeAndMessage(w, http.StatusBadRequest, "One of both of the fields were empty. Both login and password must not be empty")
+			return
+		}
+		respondWithCode(w, http.StatusInternalServerError)
+		return
+	}
+
+	setAuthorization(w, token)
+	respondWithCode(w, http.StatusOK)
 }
 
 func (h GMHandler) HandleLogin(w http.ResponseWriter, r *http.Request) {
+	authData, err := parseAuthData(r)
+	if err != nil {
+		respondWithCode(w, http.StatusBadRequest)
+		return
+	}
 
+	token, err := h.service.VerifyUser(authData.Login, authData.Password)
+	if err != nil {
+		switch {
+		case errors.Is(err, service.ErrInvalidCreds):
+			respondWithCodeAndMessage(w, http.StatusUnauthorized, "Invalid logic+password pair")
+			return
+		case errors.Is(err, service.ErrInvalidCredsFormat):
+			respondWithCodeAndMessage(w, http.StatusBadRequest, "One of both of the fields were empty. Both login and password must not be empty")
+			return
+		}
+		respondWithCode(w, http.StatusInternalServerError)
+		return
+	}
+
+	setAuthorization(w, token)
+	respondWithCode(w, http.StatusOK)
 }
 
 func (h GMHandler) HandlePostOrders(w http.ResponseWriter, r *http.Request) {
@@ -42,4 +89,35 @@ func (h GMHandler) HandleBalanceWithdraw(w http.ResponseWriter, r *http.Request)
 
 func (h GMHandler) HandleWithdrawals(w http.ResponseWriter, r *http.Request) {
 
+}
+
+func respondWithCode(w http.ResponseWriter, code int) {
+	w.WriteHeader(code)
+	w.Write([]byte(http.StatusText(code)))
+}
+
+func respondWithCodeAndMessage(w http.ResponseWriter, code int, message string) {
+	w.WriteHeader(code)
+	w.Write([]byte(message))
+}
+
+func parseAuthData(r *http.Request) (model.AuthData, error) {
+	var authData model.AuthData
+	var bodyBytes []byte
+
+	bodyBytes, err := io.ReadAll(r.Body)
+	if err != nil {
+		return model.AuthData{}, err
+	}
+
+	err = json.Unmarshal(bodyBytes, &authData)
+	if err != nil {
+		return model.AuthData{}, err
+	}
+
+	return authData, nil
+}
+
+func setAuthorization(w http.ResponseWriter, token string) {
+	w.Header().Set("Authorization", fmt.Sprintf("Bearer %s", token))
 }

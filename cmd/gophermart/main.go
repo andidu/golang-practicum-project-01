@@ -19,7 +19,7 @@ func main() {
 
 	flags := config.ParseGMConfig()
 
-	service := service.NewService()
+	service := service.NewService(flags.SecretKey)
 	handler := handler.NewHandler(service)
 	router := router.GMRouter(handler)
 
