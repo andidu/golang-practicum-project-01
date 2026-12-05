@@ -45,7 +45,7 @@ func (s GMService) verifyToken(tokenString string) (string, error) {
 		return "", nil
 	}
 
-	_, ok = s.userMap[login]
+	ok = s.store.DoesUserExist(login)
 	if !ok {
 		return "", nil
 	}

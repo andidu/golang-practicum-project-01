@@ -6,8 +6,7 @@ func (s GMService) VerifyUser(login, password string) (string, error) {
 		return "", ErrInvalidCredsFormat
 	}
 
-	p, ok := s.userMap[login]
-	if ok && p == password {
+	if s.store.VerifyPassword(login, password) {
 		return generateToken(login, s.secretKey)
 	}
 	return "", ErrInvalidCreds

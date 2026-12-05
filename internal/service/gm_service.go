@@ -2,21 +2,19 @@ package service
 
 import (
 	"errors"
+
+	"github.com/andidu/golang-practicum-project-01/internal/datastorage"
 )
 
 type GMService struct {
-	// temporary in memory map of users: login -> password
-	userMap map[string]string
-	// temporary in memory map of orders: order id -> login
-	orderMap  map[uint64]string
+	store     datastorage.GMDataStorage
 	secretKey string
 }
 
 // Create a new GMService
-func NewService(secretKey string) GMService {
+func NewMockService(secretKey string) GMService {
 	return GMService{
-		userMap:   map[string]string{},
-		orderMap:  map[uint64]string{},
+		store:     datastorage.NewMockDataStorage(secretKey),
 		secretKey: secretKey,
 	}
 }

@@ -7,7 +7,7 @@ func (s GMService) NewOrder(userLogin string, id uint64) error {
 		return ErrInvalidOrderId
 	}
 
-	login, ok := s.orderMap[id]
+	login, ok := s.store.GetUserByOrder(id)
 
 	if ok && login == userLogin {
 		return ErrOrderReupload
@@ -17,7 +17,7 @@ func (s GMService) NewOrder(userLogin string, id uint64) error {
 		return ErrOrderDuplication
 	}
 
-	s.orderMap[id] = userLogin
+	s.store.NewOrder(id, userLogin)
 
 	return nil
 }

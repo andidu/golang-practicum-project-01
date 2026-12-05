@@ -19,7 +19,7 @@ import (
 func TestHandleRegistration(t *testing.T) {
 
 	secret := "fixed_secret_key"
-	service := service.NewService(secret)
+	service := service.NewMockService(secret)
 	handler := handler.NewHandler(service)
 
 	httpTS := httptest.NewServer(router.GMRouter(handler))
