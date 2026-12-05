@@ -14,27 +14,29 @@ func NewMockDataStorage(secretKey string) MockStorage {
 	}
 }
 
-func (s MockStorage) DoesUserExist(login string) bool {
+func (s MockStorage) DoesUserExist(login string) (bool, error) {
 	_, ok := s.userMap[login]
-	return ok
+	return ok, nil
 }
 
-func (s MockStorage) VerifyPassword(login, pasword string) bool {
-	if !s.DoesUserExist(login) {
-		return false
+func (s MockStorage) VerifyPassword(login, pasword string) (bool, error) {
+	if b, _ := s.DoesUserExist(login); !b {
+		return false, nil
 	}
-	return s.userMap[login] == pasword
+	return s.userMap[login] == pasword, nil
 }
 
-func (s MockStorage) NewUser(login, password string) {
+func (s MockStorage) NewUser(login, password string) error {
 	s.userMap[login] = password
+	return nil
 }
 
-func (s MockStorage) GetUserByOrder(orderId uint64) (string, bool) {
+func (s MockStorage) GetUserByOrder(orderId uint64) (string, bool, error) {
 	v, ok := s.orderMap[orderId]
-	return v, ok
+	return v, ok, nil
 }
 
-func (s MockStorage) NewOrder(orderId uint64, login string) {
+func (s MockStorage) NewOrder(orderId uint64, login string) error {
 	s.orderMap[orderId] = login
+	return nil
 }

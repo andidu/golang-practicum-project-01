@@ -6,11 +6,17 @@ func (s GMService) NewUser(login, password string) (string, error) {
 		return "", ErrInvalidCredsFormat
 	}
 
-	ok := s.store.DoesUserExist(login)
+	ok, err := s.store.DoesUserExist(login)
+	if err != nil {
+		return "", err
+	}
 	if ok {
 		return "", ErrLoginTaken
 	}
 
-	s.store.NewUser(login, password)
+	err = s.store.NewUser(login, password)
+	if err != nil {
+		return "", err
+	}
 	return generateToken(login, s.secretKey)
 }

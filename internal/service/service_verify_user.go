@@ -6,7 +6,11 @@ func (s GMService) VerifyUser(login, password string) (string, error) {
 		return "", ErrInvalidCredsFormat
 	}
 
-	if s.store.VerifyPassword(login, password) {
+	b, err := s.store.VerifyPassword(login, password)
+	if err != nil {
+		return "", err
+	}
+	if b {
 		return generateToken(login, s.secretKey)
 	}
 	return "", ErrInvalidCreds
