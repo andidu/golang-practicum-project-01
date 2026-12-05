@@ -1,0 +1,57 @@
+package handler
+
+import (
+	"errors"
+	"io"
+	"net/http"
+	"strconv"
+
+	"github.com/andidu/golang-practicum-project-01/internal/service"
+)
+
+func (h GMHandler) HandlePostOrders(w http.ResponseWriter, r *http.Request) {
+	login := h.getLogin(w, r)
+	if login == "" {
+		return
+	}
+
+	orderId, err := parseOrderId(r)
+	if err != nil {
+		respondWithCode(w, http.StatusBadRequest)
+		return
+	}
+
+	err = h.service.NewOrder(login, orderId)
+	if err == nil {
+		respondWithCode(w, http.StatusAccepted)
+		return
+	}
+
+	switch {
+	case errors.Is(err, service.ErrInvalidOrderId):
+		respondWithCode(w, http.StatusUnprocessableEntity)
+		return
+	case errors.Is(err, service.ErrOrderDuplication):
+		respondWithCode(w, http.StatusConflict)
+		return
+	case errors.Is(err, service.ErrOrderReupload):
+		respondWithCode(w, http.StatusOK)
+		return
+	default:
+		respondWithCode(w, http.StatusInternalServerError)
+		return
+	}
+}
+
+func parseOrderId(r *http.Request) (uint64, error) {
+	b, err := io.ReadAll(r.Body)
+	if err != nil {
+		return 0, err
+	}
+	i, err := strconv.ParseUint(string(b), 10, 64)
+	if err != nil {
+		return 0, err
+	}
+
+	return i, nil
+}

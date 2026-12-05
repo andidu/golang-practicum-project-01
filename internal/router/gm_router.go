@@ -1,6 +1,7 @@
 package router
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/andidu/golang-practicum-project-01/internal/handler"
@@ -30,11 +31,12 @@ func verifyAuthorisation(h http.Handler, gmH handler.GMHandler) http.Handler {
 		if r.URL.Path == "/api/user/register" || r.URL.Path == "/api/user/login" {
 			h.ServeHTTP(w, r)
 		} else {
-			shouldContinue := gmH.VerifyAuthorization(w, r)
-			if !shouldContinue {
+			login := gmH.VerifyAuthorization(w, r)
+			if login == "" {
 				return
 			} else {
-				h.ServeHTTP(w, r)
+				ctx := context.WithValue(r.Context(), handler.LoginField, login)
+				h.ServeHTTP(w, r.WithContext(ctx))
 			}
 		}
 	}

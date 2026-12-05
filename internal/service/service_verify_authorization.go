@@ -1,5 +1,6 @@
 package service
 
-func (s GMService) VerifyAuthorization(token string) (bool, error) {
+// Returns user login if verification went successfully, "" otherwise.
+func (s GMService) VerifyAuthorization(token string) (string, error) {
 	return s.verifyToken(token)
 }
