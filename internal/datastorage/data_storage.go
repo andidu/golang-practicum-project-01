@@ -33,8 +33,16 @@ type GMDataStorage interface {
 
 	// Returns points data
 	GetBalance(login string) (points.Points, error)
+
+	// Withdraws points
+	WithdrawPoints(login string, order string, price float64, timestamp time.Time) error
+
+	// Get all sorted withdrawals
+	GetWithdrawals(login string) ([]points.LocalWithdrawal, error)
 }
 
 var ErrInvalidOrderFormat = errors.New("invalid order format")
 var ErrOrderReupload = errors.New("user is trying to upload the same order twice")
 var ErrOrderDuplication = errors.New("the order belongs to another user")
+var ErrNotEnoughPoints = errors.New("not enough points")
+var ErrInvalidRequest = errors.New("invalid request")

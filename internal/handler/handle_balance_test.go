@@ -8,7 +8,6 @@ import (
 
 	"github.com/andidu/golang-practicum-project-01/internal/handler"
 	"github.com/andidu/golang-practicum-project-01/internal/model"
-	"github.com/andidu/golang-practicum-project-01/internal/model/accrualorder"
 	"github.com/andidu/golang-practicum-project-01/internal/model/points"
 	"github.com/andidu/golang-practicum-project-01/internal/router"
 	"github.com/andidu/golang-practicum-project-01/internal/service"
@@ -35,7 +34,7 @@ func TestHandleBalance(t *testing.T) {
 		Withdrawn: 34.3,
 	}
 
-	service := service.NewMockService(secret, map[string]accrualorder.AccrualOrder{}, map[string]error{}, balance)
+	service := service.NewMockService(secret, service.NewMockServiceData().WithBalance(balance))
 	handler := handler.NewHandler(service)
 
 	httpTS := httptest.NewServer(router.GMRouter(handler))

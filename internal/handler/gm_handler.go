@@ -22,14 +22,6 @@ func NewHandler(service service.GMService) GMHandler {
 
 const LoginField = "login"
 
-func (h GMHandler) HandleBalanceWithdraw(w http.ResponseWriter, r *http.Request) {
-
-}
-
-func (h GMHandler) HandleWithdrawals(w http.ResponseWriter, r *http.Request) {
-
-}
-
 func respondWithCode(w http.ResponseWriter, code int) {
 	w.WriteHeader(code)
 	if code != http.StatusNoContent {

@@ -12,7 +12,6 @@ import (
 	"github.com/andidu/golang-practicum-project-01/internal/model"
 	"github.com/andidu/golang-practicum-project-01/internal/model/accrualorder"
 	"github.com/andidu/golang-practicum-project-01/internal/model/order"
-	"github.com/andidu/golang-practicum-project-01/internal/model/points"
 	"github.com/andidu/golang-practicum-project-01/internal/router"
 	"github.com/andidu/golang-practicum-project-01/internal/service"
 	"github.com/andidu/golang-practicum-project-01/internal/testutils"
@@ -55,7 +54,7 @@ func TestHandleGetOrders(t *testing.T) {
 	accruals[invalidOrderId] = invalidAccrualOrder
 	accruals[processedOrderId] = processedAccrualOrder
 
-	service := service.NewMockService(secret, accruals, map[string]error{}, map[string]points.Points{})
+	service := service.NewMockService(secret, service.NewMockServiceData().WithOrders(accruals, map[string]error{}))
 	handler := handler.NewHandler(service)
 
 	httpTS := httptest.NewServer(router.GMRouter(handler))

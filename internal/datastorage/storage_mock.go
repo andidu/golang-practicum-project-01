@@ -21,18 +21,20 @@ type MockStorage struct {
 	orderMap      map[string]string
 	localOrderMap map[string]localorder.LocalOrder
 	balance       map[string]points.Points
+	withdrawals   map[string][]points.LocalWithdrawal
 	secretKey     string
 
 	mutex *sync.Mutex
 }
 
-func NewMockDataStorage(secretKey string, balance map[string]points.Points) MockStorage {
+func NewMockDataStorage(secretKey string, balance map[string]points.Points, withdrawals map[string][]points.LocalWithdrawal) MockStorage {
 	return MockStorage{
 		userMap:       map[string]string{},
 		orderMap:      map[string]string{},
 		localOrderMap: map[string]localorder.LocalOrder{},
 		balance:       balance,
 		secretKey:     secretKey,
+		withdrawals:   withdrawals,
 		mutex:         &sync.Mutex{},
 	}
 }
@@ -161,4 +163,49 @@ func (s MockStorage) GetBalance(login string) (points.Points, error) {
 	} else {
 		return points.Points{}, nil
 	}
+}
+
+func (s MockStorage) WithdrawPoints(login string, order string, price float64, timestamp time.Time) error {
+	s.mutex.Lock()
+	defer s.mutex.Unlock()
+
+	b, ok := s.balance[login]
+	if !ok || b.Current < price {
+		return ErrNotEnoughPoints
+	}
+
+	_, ok = s.orderMap[order]
+	if ok {
+		return ErrOrderReupload
+	}
+
+	withdrawal := points.LocalWithdrawal{
+		Order:       order,
+		Sum:         price,
+		ProcessedAt: timestamp,
+	}
+
+	withdrawals := s.withdrawals[login]
+	if withdrawals == nil {
+		withdrawals = []points.LocalWithdrawal{
+			withdrawal,
+		}
+	} else {
+		withdrawals = append(withdrawals, withdrawal)
+	}
+
+	s.withdrawals[login] = withdrawals
+	s.balance[login] = points.Points{
+		Current:   s.balance[login].Current - price,
+		Withdrawn: s.balance[login].Withdrawn + price,
+	}
+
+	return nil
+}
+
+func (s MockStorage) GetWithdrawals(login string) ([]points.LocalWithdrawal, error) {
+	s.mutex.Lock()
+	defer s.mutex.Unlock()
+
+	return s.withdrawals[login], nil
 }
