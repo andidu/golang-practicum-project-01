@@ -1,0 +1,8 @@
+package accrualorder
+
+const (
+	REGISTERED = "REGISTERED"
+	PROCESSING = "PROCESSING"
+	INVALID    = "INVALID"
+	PROCESSED  = "PROCESSED"
+)

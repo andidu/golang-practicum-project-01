@@ -3,18 +3,22 @@ package service
 import (
 	"errors"
 
+	"github.com/andidu/golang-practicum-project-01/internal/accrual"
 	"github.com/andidu/golang-practicum-project-01/internal/datastorage"
+	"github.com/andidu/golang-practicum-project-01/internal/model/accrualorder"
 )
 
 type GMService struct {
 	store     datastorage.GMDataStorage
+	acc       accrual.Accrual
 	secretKey string
 }
 
-// Create a new GMService
-func NewMockService(secretKey string) GMService {
+// Create a new mocked GMService
+func NewMockService(secretKey string, accrualOrders map[string]accrualorder.AccrualOrder, failedAccrualOrders map[string]error) GMService {
 	return GMService{
 		store:     datastorage.NewMockDataStorage(secretKey),
+		acc:       accrual.NewAccrualMock(accrualOrders, failedAccrualOrders),
 		secretKey: secretKey,
 	}
 }

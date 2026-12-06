@@ -7,6 +7,7 @@ import (
 	"github.com/andidu/golang-practicum-project-01/internal/config"
 	"github.com/andidu/golang-practicum-project-01/internal/handler"
 	"github.com/andidu/golang-practicum-project-01/internal/logger"
+	"github.com/andidu/golang-practicum-project-01/internal/model/accrualorder"
 	"github.com/andidu/golang-practicum-project-01/internal/router"
 	"github.com/andidu/golang-practicum-project-01/internal/service"
 )
@@ -22,7 +23,7 @@ func main() {
 		panic(err.Error())
 	}
 
-	service := service.NewMockService(flags.SecretKey)
+	service := service.NewMockService(flags.SecretKey, map[string]accrualorder.AccrualOrder{}, map[string]error{})
 	handler := handler.NewHandler(service)
 	router := router.GMRouter(handler)
 

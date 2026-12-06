@@ -9,7 +9,7 @@ import (
 type GMConfig struct {
 	ServiceAddress string
 	DBURI          string
-	AccuralAddress string
+	AccrualAddress string
 	SecretKey      string
 }
 
@@ -17,7 +17,7 @@ type GMConfig struct {
 func ParseGMConfig() (GMConfig, error) {
 	serviceAddress := flag.String("a", "localhost:8080", "Server IP address")
 	dbURI := flag.String("d", "", "Database URI")
-	accuralAddress := flag.String("r", "", "Acccural system IP address")
+	accrualAddress := flag.String("r", "", "Accrual system IP address")
 	secretKey := flag.String("s", "", "Secret key of at least 32 bytes to sign jwt tokens. It must be provided for a successful startup")
 
 	flag.Parse()
@@ -32,9 +32,9 @@ func ParseGMConfig() (GMConfig, error) {
 		dbURI = &dbURIEnv
 	}
 
-	accuralAddressEnv, found := os.LookupEnv("ACCRUAL_SYSTEM_ADDRESS")
+	accrualAddressEnv, found := os.LookupEnv("ACCRUAL_SYSTEM_ADDRESS")
 	if found {
-		accuralAddress = &accuralAddressEnv
+		accrualAddress = &accrualAddressEnv
 	}
 
 	secretKeyEnv, found := os.LookupEnv("SECRET_KEY")
@@ -49,7 +49,7 @@ func ParseGMConfig() (GMConfig, error) {
 	return GMConfig{
 		ServiceAddress: *serviceAddress,
 		DBURI:          *dbURI,
-		AccuralAddress: *accuralAddress,
+		AccrualAddress: *accrualAddress,
 		SecretKey:      *secretKey,
 	}, nil
 }

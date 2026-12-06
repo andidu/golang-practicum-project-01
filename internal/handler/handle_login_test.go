@@ -9,6 +9,7 @@ import (
 
 	"github.com/andidu/golang-practicum-project-01/internal/handler"
 	"github.com/andidu/golang-practicum-project-01/internal/model"
+	"github.com/andidu/golang-practicum-project-01/internal/model/accrualorder"
 	"github.com/andidu/golang-practicum-project-01/internal/router"
 	"github.com/andidu/golang-practicum-project-01/internal/service"
 	"github.com/andidu/golang-practicum-project-01/internal/testutils"
@@ -19,7 +20,7 @@ import (
 func TestHandleLogin(t *testing.T) {
 
 	secret := "fixed_secret_key"
-	service := service.NewMockService(secret)
+	service := service.NewMockService(secret, map[string]accrualorder.AccrualOrder{}, map[string]error{})
 	handler := handler.NewHandler(service)
 
 	httpTS := httptest.NewServer(router.GMRouter(handler))

@@ -40,3 +40,14 @@ func (s MockStorage) NewOrder(orderId uint64, login string) error {
 	s.orderMap[orderId] = login
 	return nil
 }
+
+func (s MockStorage) GetOrdersByUser(login string) ([]uint64, error) {
+	orders := make([]uint64, 0)
+	for order, user := range s.orderMap {
+		if user == login {
+			orders = append(orders, order)
+		}
+	}
+
+	return orders, nil
+}
