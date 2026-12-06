@@ -1,6 +1,7 @@
 package datastorage
 
 import (
+	"errors"
 	"sort"
 	"sync"
 	"time"
@@ -8,6 +9,7 @@ import (
 	"github.com/andidu/golang-practicum-project-01/internal/model/accrualorder"
 	"github.com/andidu/golang-practicum-project-01/internal/model/localorder"
 	"github.com/andidu/golang-practicum-project-01/internal/model/order"
+	"github.com/andidu/golang-practicum-project-01/internal/model/points"
 )
 
 type MockStorage struct {
@@ -18,20 +20,24 @@ type MockStorage struct {
 	userMap       map[string]string
 	orderMap      map[string]string
 	localOrderMap map[string]localorder.LocalOrder
+	balance       map[string]points.Points
 	secretKey     string
 
 	mutex *sync.Mutex
 }
 
-func NewMockDataStorage(secretKey string) MockStorage {
+func NewMockDataStorage(secretKey string, balance map[string]points.Points) MockStorage {
 	return MockStorage{
 		userMap:       map[string]string{},
 		orderMap:      map[string]string{},
 		localOrderMap: map[string]localorder.LocalOrder{},
+		balance:       balance,
 		secretKey:     secretKey,
 		mutex:         &sync.Mutex{},
 	}
 }
+
+var errInternal = errors.New("invalid mock state")
 
 func (s MockStorage) DoesUserExist(login string) (bool, error) {
 	s.mutex.Lock()
@@ -113,22 +119,46 @@ func (s MockStorage) GetOrdersByUser(login string) ([]localorder.LocalOrder, err
 	return orders, nil
 }
 
-func (s MockStorage) UpdateOrder(order accrualorder.AccrualOrder) error {
+func (s MockStorage) UpdateOrder(accuralOrder accrualorder.AccrualOrder) error {
 	s.mutex.Lock()
 	defer s.mutex.Unlock()
 
-	current := s.localOrderMap[order.Number]
-	status, err := accrualorder.ConvertAccuralStatusToOrderstatus(order.Status)
+	current := s.localOrderMap[accuralOrder.Number]
+	status, err := accrualorder.ConvertAccuralStatusToOrderstatus(accuralOrder.Status)
 	if err != nil {
 		return err
 	}
 
-	s.localOrderMap[order.Number] = localorder.LocalOrder{
+	if current.Status != order.PROCESSED && current.Status != order.INVALID && accuralOrder.Status == accrualorder.PROCESSED {
+		login, ok := s.orderMap[accuralOrder.Number]
+		if !ok {
+			return errInternal
+		}
+		s.balance[login] = points.Points{
+			Current:   s.balance[login].Current + accuralOrder.Accrual,
+			Withdrawn: s.balance[login].Withdrawn,
+		}
+	}
+
+	s.localOrderMap[accuralOrder.Number] = localorder.LocalOrder{
 		Number:      current.Number,
 		Status:      status,
-		Accrual:     order.Accrual,
+		Accrual:     accuralOrder.Accrual,
 		Uploaded_at: current.Uploaded_at,
 	}
 
 	return nil
+}
+
+func (s MockStorage) GetBalance(login string) (points.Points, error) {
+	s.mutex.Lock()
+	defer s.mutex.Unlock()
+
+	b, ok := s.balance[login]
+
+	if ok {
+		return b, nil
+	} else {
+		return points.Points{}, nil
+	}
 }

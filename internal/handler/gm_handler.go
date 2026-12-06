@@ -22,10 +22,6 @@ func NewHandler(service service.GMService) GMHandler {
 
 const LoginField = "login"
 
-func (h GMHandler) HandleBalance(w http.ResponseWriter, r *http.Request) {
-
-}
-
 func (h GMHandler) HandleBalanceWithdraw(w http.ResponseWriter, r *http.Request) {
 
 }

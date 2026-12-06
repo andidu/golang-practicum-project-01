@@ -7,6 +7,7 @@ import (
 	"github.com/andidu/golang-practicum-project-01/internal/accrual"
 	"github.com/andidu/golang-practicum-project-01/internal/datastorage"
 	"github.com/andidu/golang-practicum-project-01/internal/model/accrualorder"
+	"github.com/andidu/golang-practicum-project-01/internal/model/points"
 )
 
 type GMService struct {
@@ -16,9 +17,10 @@ type GMService struct {
 }
 
 // Create a new mocked GMService
-func NewMockService(secretKey string, accrualOrders map[string]accrualorder.AccrualOrder, failedAccrualOrders map[string]error) GMService {
+func NewMockService(secretKey string, accrualOrders map[string]accrualorder.AccrualOrder, failedAccrualOrders map[string]error,
+	balance map[string]points.Points) GMService {
 	accManager := accrual.NewAccrualManager(accrual.NewAccrualMock(accrualOrders, failedAccrualOrders))
-	db := datastorage.NewMockDataStorage(secretKey)
+	db := datastorage.NewMockDataStorage(secretKey, balance)
 
 	s := GMService{
 		store:      db,

@@ -6,6 +6,7 @@ import (
 
 	"github.com/andidu/golang-practicum-project-01/internal/model/accrualorder"
 	"github.com/andidu/golang-practicum-project-01/internal/model/localorder"
+	"github.com/andidu/golang-practicum-project-01/internal/model/points"
 )
 
 type GMDataStorage interface {
@@ -29,6 +30,9 @@ type GMDataStorage interface {
 
 	// Updates order with accrual data
 	UpdateOrder(order accrualorder.AccrualOrder) error
+
+	// Returns points data
+	GetBalance(login string) (points.Points, error)
 }
 
 var ErrInvalidOrderFormat = errors.New("invalid order format")
