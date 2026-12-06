@@ -1,6 +1,8 @@
 package accrual
 
 import (
+	"time"
+
 	"github.com/andidu/golang-practicum-project-01/internal/model/accrualorder"
 )
 
@@ -38,12 +40,26 @@ func (m AccrualManager) RequestOrder(id string) {
 
 func (m AccrualManager) requestWorker() {
 	for id := range m.orderIds {
-		accrualOrder, err := m.acc.GetOrder(id)
-
-		if err != nil {
-			return
-		}
-
-		m.Orders <- accrualOrder
+		m.Orders <- m.getAccrualOrder(id)
 	}
+}
+
+func (m AccrualManager) getAccrualOrder(id string) accrualorder.AccrualOrder {
+	var accrualOrder accrualorder.AccrualOrder
+	var err error
+
+	for {
+		accrualOrder, err = m.getAccrualOrderOrError(id)
+		if err == nil && accrualOrder.Number != "" {
+			if accrualOrder.Status == accrualorder.INVALID || accrualOrder.Status == accrualorder.PROCESSED {
+				return accrualOrder
+			}
+			m.Orders <- accrualOrder
+		}
+		time.Sleep(500 * time.Millisecond)
+	}
+}
+
+func (m AccrualManager) getAccrualOrderOrError(id string) (accrualorder.AccrualOrder, error) {
+	return m.acc.GetOrder(id)
 }
