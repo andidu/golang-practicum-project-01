@@ -1,7 +1,9 @@
 package service
 
+import "time"
+
 // Register a new order in the system
-func (s GMService) NewOrder(userLogin string, id string) error {
+func (s GMService) NewOrder(userLogin string, id string, timestamp time.Time) error {
 	ok := verifyOrderId(id)
 	if !ok {
 		return ErrInvalidOrderId
@@ -21,7 +23,7 @@ func (s GMService) NewOrder(userLogin string, id string) error {
 		return ErrOrderDuplication
 	}
 
-	err = s.store.NewOrder(id, userLogin)
+	err = s.store.NewOrder(id, userLogin, timestamp)
 	if err != nil {
 		return err
 	}

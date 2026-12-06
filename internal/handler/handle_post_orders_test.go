@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/andidu/golang-practicum-project-01/internal/handler"
 	"github.com/andidu/golang-practicum-project-01/internal/model"
@@ -43,7 +44,7 @@ func TestHandlePostOrders(t *testing.T) {
 	invalidOrderId := "4561261212345464"
 
 	// Pre-populate server:
-	err := service.NewOrder(user1.Login, validExistingOrderId)
+	err := service.NewOrder(user1.Login, validExistingOrderId, time.Now())
 	require.NoError(t, err)
 
 	type request struct {

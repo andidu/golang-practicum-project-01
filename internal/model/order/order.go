@@ -1,5 +1,6 @@
 package order
 
+// Combination of data from LocalOrder and AccrualOrder
 type Order struct {
 	Number      string  `json:"number"`
 	Status      string  `json:"status"`

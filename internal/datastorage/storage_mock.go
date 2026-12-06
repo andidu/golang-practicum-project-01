@@ -1,16 +1,29 @@
 package datastorage
 
+import (
+	"sort"
+	"time"
+
+	"github.com/andidu/golang-practicum-project-01/internal/model/localorder"
+)
+
 type MockStorage struct {
-	userMap   map[string]string
-	orderMap  map[string]string
-	secretKey string
+	// userMap: login -> password
+	// orderMap: order -> login
+	// uploadedAtMap: order -> uploaded_at
+
+	userMap       map[string]string
+	orderMap      map[string]string
+	uploadedAtMap map[string]time.Time
+	secretKey     string
 }
 
 func NewMockDataStorage(secretKey string) MockStorage {
 	return MockStorage{
-		userMap:   map[string]string{},
-		orderMap:  map[string]string{},
-		secretKey: secretKey,
+		userMap:       map[string]string{},
+		orderMap:      map[string]string{},
+		uploadedAtMap: map[string]time.Time{},
+		secretKey:     secretKey,
 	}
 }
 
@@ -39,21 +52,30 @@ func (s MockStorage) GetUserByOrder(orderId string) (string, bool, error) {
 	return v, ok, nil
 }
 
-func (s MockStorage) NewOrder(orderId string, login string) error {
+func (s MockStorage) NewOrder(orderId, login string, timestamp time.Time) error {
 	if !ValidateOrderId(orderId) {
 		return ErrInvalidOrderFormat
 	}
 	s.orderMap[orderId] = login
+	s.uploadedAtMap[orderId] = timestamp
 	return nil
 }
 
-func (s MockStorage) GetOrdersByUser(login string) ([]string, error) {
-	orders := make([]string, 0)
-	for order, user := range s.orderMap {
+func (s MockStorage) GetOrdersByUser(login string) ([]localorder.LocalOrder, error) {
+	orders := make([]localorder.LocalOrder, 0)
+
+	for number, user := range s.orderMap {
 		if user == login {
-			orders = append(orders, order)
+			orders = append(orders, localorder.LocalOrder{
+				Number:      number,
+				Uploaded_at: s.uploadedAtMap[number],
+			})
 		}
 	}
+
+	sort.Slice(orders, func(i, j int) bool {
+		return orders[i].Uploaded_at.Compare(orders[j].Uploaded_at) > 0
+	})
 
 	return orders, nil
 }

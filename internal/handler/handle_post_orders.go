@@ -4,6 +4,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"time"
 
 	"github.com/andidu/golang-practicum-project-01/internal/datastorage"
 	"github.com/andidu/golang-practicum-project-01/internal/service"
@@ -21,7 +22,7 @@ func (h GMHandler) HandlePostOrders(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = h.service.NewOrder(login, orderId)
+	err = h.service.NewOrder(login, orderId, time.Now())
 	if err == nil {
 		respondWithCode(w, http.StatusAccepted)
 		return

@@ -5,7 +5,9 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
+	"github.com/andidu/golang-practicum-project-01/internal/datastorage"
 	"github.com/andidu/golang-practicum-project-01/internal/handler"
 	"github.com/andidu/golang-practicum-project-01/internal/model"
 	"github.com/andidu/golang-practicum-project-01/internal/model/accrualorder"
@@ -19,6 +21,7 @@ import (
 
 func TestHandleGetOrders(t *testing.T) {
 	secret := "fixed_secret_key"
+	var testTime = time.Now()
 
 	// Pre-create order ids:
 	registeredOrderId := "4561261212345467"
@@ -71,10 +74,10 @@ func TestHandleGetOrders(t *testing.T) {
 	user2Token := testutils.RegisterUser(t, httpTS, user2)
 
 	// Pre-populate server:
-	for _, id := range []string{
-		registeredOrderId, processingOrderId, invalidOrderId, processedOrderId, newOrderId,
+	for i, id := range []string{
+		newOrderId, processedOrderId, invalidOrderId, processingOrderId, registeredOrderId,
 	} {
-		err := service.NewOrder(user1.Login, id)
+		err := service.NewOrder(user1.Login, id, testTime.Add(time.Duration(i-4)*time.Hour))
 		require.NoError(t, err)
 	}
 
@@ -101,13 +104,14 @@ func TestHandleGetOrders(t *testing.T) {
 			res: response{
 				code: http.StatusOK,
 				orders: []order.Order{
-					accrualorder.ConvertToOrderTesting(t, registeredAccrualOrder, ""),
-					accrualorder.ConvertToOrderTesting(t, processingAccrualOrder, ""),
-					accrualorder.ConvertToOrderTesting(t, invalidAccrualOrder, ""),
-					accrualorder.ConvertToOrderTesting(t, processedAccrualOrder, ""),
+					accrualorder.ConvertToOrderTesting(t, registeredAccrualOrder, datastorage.TimeToString(testTime)),
+					accrualorder.ConvertToOrderTesting(t, processingAccrualOrder, datastorage.TimeToString(testTime.Add(-1*time.Hour))),
+					accrualorder.ConvertToOrderTesting(t, invalidAccrualOrder, datastorage.TimeToString(testTime.Add(-2*time.Hour))),
+					accrualorder.ConvertToOrderTesting(t, processedAccrualOrder, datastorage.TimeToString(testTime.Add(-3*time.Hour))),
 					{
-						Number: newOrderId,
-						Status: order.NEW,
+						Number:      newOrderId,
+						Status:      order.NEW,
+						Uploaded_at: datastorage.TimeToString(testTime.Add(-4 * time.Hour)),
 					},
 				},
 			},
@@ -164,7 +168,7 @@ func TestHandleGetOrders(t *testing.T) {
 
 			err := json.Unmarshal(bodyBytes, &orders)
 			assert.NoError(t, err)
-			assert.ElementsMatch(t, tst.res.orders, orders)
+			assert.Equal(t, tst.res.orders, orders)
 		})
 	}
 }

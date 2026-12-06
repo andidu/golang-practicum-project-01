@@ -1,34 +1,35 @@
 package service
 
 import (
+	"github.com/andidu/golang-practicum-project-01/internal/datastorage"
 	"github.com/andidu/golang-practicum-project-01/internal/model/accrualorder"
 	"github.com/andidu/golang-practicum-project-01/internal/model/order"
 )
 
 func (s GMService) GetOrders(userLogin string) ([]order.Order, error) {
-	ordersIds, err := s.store.GetOrdersByUser(userLogin)
+	localOrders, err := s.store.GetOrdersByUser(userLogin)
 	if err != nil {
 		return nil, err
 	}
 
-	orders := make([]order.Order, len(ordersIds))
-	for i, id := range ordersIds {
-		number := id
-		accrualOrder, err := s.acc.GetOrder(number)
+	orders := make([]order.Order, len(localOrders))
+	for i, id := range localOrders {
+		localOrder := id
+		accrualOrder, err := s.acc.GetOrder(localOrder.Number)
 		if err != nil {
 			return nil, err
 		}
 
-		if accrualOrder.Number == number {
-			orders[i], err = accrualorder.ConvertToOrder(accrualOrder, "") // TODO
+		if accrualOrder.Number == localOrder.Number {
+			orders[i], err = accrualorder.ConvertToOrder(accrualOrder, datastorage.TimeToString(localOrder.Uploaded_at))
 			if err != nil {
 				return nil, err
 			}
 		} else {
 			orders[i] = order.Order{
-				Number:      number,
+				Number:      localOrder.Number,
 				Status:      order.NEW,
-				Uploaded_at: "", // TODO
+				Uploaded_at: datastorage.TimeToString(localOrder.Uploaded_at),
 			}
 		}
 	}
