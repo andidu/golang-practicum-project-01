@@ -2,6 +2,7 @@ package accrual
 
 import (
 	"errors"
+	"fmt"
 
 	"github.com/andidu/golang-practicum-project-01/internal/model/accrualorder"
 )
@@ -11,4 +12,11 @@ type Accrual interface {
 }
 
 var ErrInternalAccrual = errors.New("internal accrual error")
-var ErrAccrualRateLimit = errors.New("too many requests to accrual")
+
+type ErrAccrualRateLimit struct {
+	RetryAfter int
+}
+
+func (e *ErrAccrualRateLimit) Error() string {
+	return fmt.Sprintf("too many requests to accrual: retry after %d seconds", e.RetryAfter)
+}

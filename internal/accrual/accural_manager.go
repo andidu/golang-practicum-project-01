@@ -1,6 +1,8 @@
 package accrual
 
 import (
+	"errors"
+	"sync"
 	"time"
 
 	"github.com/andidu/golang-practicum-project-01/internal/model/accrualorder"
@@ -10,6 +12,7 @@ type AccrualManager struct {
 	acc      Accrual
 	orderIds chan string
 	Orders   chan accrualorder.AccrualOrder
+	cd       *cooldown
 }
 
 const RateLimit = 4
@@ -22,6 +25,9 @@ func NewAccrualManager(acc Accrual) AccrualManager {
 		acc:      acc,
 		orderIds: orderIds,
 		Orders:   orders,
+		cd: &cooldown{
+			mutex: &sync.Mutex{},
+		},
 	}
 
 	for range RateLimit {
@@ -49,7 +55,32 @@ func (m AccrualManager) getAccrualOrder(id string) accrualorder.AccrualOrder {
 	var err error
 
 	for {
+		// Inner for is needed to catch a new cooldown
+		for {
+			m.cd.mutex.Lock()
+			if m.cd.until.After(time.Now()) {
+				duration := time.Until(m.cd.until)
+				m.cd.mutex.Unlock()
+				time.Sleep(duration)
+			} else {
+				m.cd.mutex.Unlock()
+				break
+			}
+		}
+
 		accrualOrder, err = m.getAccrualOrderOrError(id)
+
+		var rateLimitErr *ErrAccrualRateLimit
+		isRateLimitError := errors.As(err, &rateLimitErr)
+		if isRateLimitError && rateLimitErr != nil {
+			m.cd.mutex.Lock()
+			until := time.Now().Add(time.Duration(rateLimitErr.RetryAfter) * time.Second)
+			if until.After(m.cd.until) {
+				m.cd.until = until
+			}
+			m.cd.mutex.Unlock()
+		}
+
 		if err == nil && accrualOrder.Number != "" {
 			if accrualOrder.Status == accrualorder.INVALID || accrualOrder.Status == accrualorder.PROCESSED {
 				return accrualOrder

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"strconv"
 
 	"github.com/andidu/golang-practicum-project-01/internal/model/accrualorder"
 )
@@ -23,7 +24,15 @@ func (a AccrualSystem) GetOrder(orderId string) (accrualorder.AccrualOrder, erro
 		return accrualorder.AccrualOrder{}, nil
 	}
 	if res.StatusCode == http.StatusTooManyRequests {
-		return accrualorder.AccrualOrder{}, ErrAccrualRateLimit
+		cooldown, err := strconv.Atoi(res.Header.Get("Retry-After"))
+
+		if err != nil {
+			return accrualorder.AccrualOrder{}, err
+		}
+
+		return accrualorder.AccrualOrder{}, &ErrAccrualRateLimit{
+			RetryAfter: cooldown,
+		}
 	}
 	if res.StatusCode == http.StatusInternalServerError {
 		return accrualorder.AccrualOrder{}, ErrInternalAccrual

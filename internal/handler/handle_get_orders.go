@@ -2,10 +2,8 @@ package handler
 
 import (
 	"encoding/json"
-	"errors"
 	"net/http"
 
-	"github.com/andidu/golang-practicum-project-01/internal/accrual"
 	"github.com/andidu/golang-practicum-project-01/internal/logger"
 )
 
@@ -17,12 +15,7 @@ func (h GMHandler) HandleGetOrders(w http.ResponseWriter, r *http.Request) {
 
 	orders, err := h.service.GetOrders(login)
 	if err != nil {
-		switch {
-		case errors.Is(err, accrual.ErrAccrualRateLimit):
-			respondWithCode(w, http.StatusTooManyRequests)
-		default:
-			respondWithCode(w, http.StatusInternalServerError)
-		}
+		respondWithCode(w, http.StatusInternalServerError)
 		return
 	}
 
