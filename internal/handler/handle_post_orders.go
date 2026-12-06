@@ -32,10 +32,10 @@ func (h GMHandler) HandlePostOrders(w http.ResponseWriter, r *http.Request) {
 	case errors.Is(err, service.ErrInvalidOrderId):
 		respondWithCode(w, http.StatusUnprocessableEntity)
 		return
-	case errors.Is(err, service.ErrOrderDuplication):
+	case errors.Is(err, datastorage.ErrOrderDuplication):
 		respondWithCode(w, http.StatusConflict)
 		return
-	case errors.Is(err, service.ErrOrderReupload):
+	case errors.Is(err, datastorage.ErrOrderReupload):
 		respondWithCode(w, http.StatusOK)
 		return
 	default:

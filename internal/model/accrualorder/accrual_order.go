@@ -16,6 +16,25 @@ type AccrualOrder struct {
 
 var ErrInvalidAccrualStatus = errors.New("invalid accrual order status")
 
+func ConvertAccuralStatusToOrderstatus(aStatus string) (string, error) {
+	var status string
+
+	switch aStatus {
+	case REGISTERED:
+		status = order.PROCESSING
+	case PROCESSING:
+		status = order.PROCESSING
+	case INVALID:
+		status = order.INVALID
+	case PROCESSED:
+		status = order.PROCESSED
+	default:
+		return "", ErrInvalidAccrualStatus
+	}
+
+	return status, nil
+}
+
 func ConvertToOrder(a AccrualOrder, uploadedAt string) (order.Order, error) {
 	var status string
 

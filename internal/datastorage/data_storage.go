@@ -4,6 +4,7 @@ import (
 	"errors"
 	"time"
 
+	"github.com/andidu/golang-practicum-project-01/internal/model/accrualorder"
 	"github.com/andidu/golang-practicum-project-01/internal/model/localorder"
 )
 
@@ -25,6 +26,11 @@ type GMDataStorage interface {
 
 	// Returns sorder orders of given user
 	GetOrdersByUser(login string) ([]localorder.LocalOrder, error)
+
+	// Updates order with accrual data
+	UpdateOrder(order accrualorder.AccrualOrder) error
 }
 
 var ErrInvalidOrderFormat = errors.New("invalid order format")
+var ErrOrderReupload = errors.New("user is trying to upload the same order twice")
+var ErrOrderDuplication = errors.New("the order belongs to another user")

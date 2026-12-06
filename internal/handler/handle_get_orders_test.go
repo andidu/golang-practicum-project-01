@@ -153,6 +153,14 @@ func TestHandleGetOrders(t *testing.T) {
 				method = tst.method
 			}
 
+			// Block until background order update has finished
+			if len(tst.res.orders) > 0 {
+				require.Eventually(t, func() bool {
+					got, err := service.GetOrders(user1.Login)
+					return err == nil && assert.ObjectsAreEqual(tst.res.orders, got)
+				}, time.Second, 10*time.Millisecond)
+			}
+
 			headers := make(map[string]string)
 			headers["Authorization"] = tst.req.token
 			resp, body := testutils.TestRequestWithHeaders(t, httpTS, method, "/api/user/orders", nil, headers)
