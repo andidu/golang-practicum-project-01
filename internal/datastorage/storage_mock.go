@@ -2,14 +2,14 @@ package datastorage
 
 type MockStorage struct {
 	userMap   map[string]string
-	orderMap  map[uint64]string
+	orderMap  map[string]string
 	secretKey string
 }
 
 func NewMockDataStorage(secretKey string) MockStorage {
 	return MockStorage{
 		userMap:   map[string]string{},
-		orderMap:  map[uint64]string{},
+		orderMap:  map[string]string{},
 		secretKey: secretKey,
 	}
 }
@@ -31,18 +31,24 @@ func (s MockStorage) NewUser(login, password string) error {
 	return nil
 }
 
-func (s MockStorage) GetUserByOrder(orderId uint64) (string, bool, error) {
+func (s MockStorage) GetUserByOrder(orderId string) (string, bool, error) {
+	if !ValidateOrderId(orderId) {
+		return "", false, ErrInvalidOrderFormat
+	}
 	v, ok := s.orderMap[orderId]
 	return v, ok, nil
 }
 
-func (s MockStorage) NewOrder(orderId uint64, login string) error {
+func (s MockStorage) NewOrder(orderId string, login string) error {
+	if !ValidateOrderId(orderId) {
+		return ErrInvalidOrderFormat
+	}
 	s.orderMap[orderId] = login
 	return nil
 }
 
-func (s MockStorage) GetOrdersByUser(login string) ([]uint64, error) {
-	orders := make([]uint64, 0)
+func (s MockStorage) GetOrdersByUser(login string) ([]string, error) {
+	orders := make([]string, 0)
 	for order, user := range s.orderMap {
 		if user == login {
 			orders = append(orders, order)

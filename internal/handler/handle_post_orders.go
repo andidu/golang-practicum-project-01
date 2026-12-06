@@ -4,8 +4,8 @@ import (
 	"errors"
 	"io"
 	"net/http"
-	"strconv"
 
+	"github.com/andidu/golang-practicum-project-01/internal/datastorage"
 	"github.com/andidu/golang-practicum-project-01/internal/service"
 )
 
@@ -43,15 +43,16 @@ func (h GMHandler) HandlePostOrders(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func parseOrderId(r *http.Request) (uint64, error) {
+func parseOrderId(r *http.Request) (string, error) {
 	b, err := io.ReadAll(r.Body)
 	if err != nil {
-		return 0, err
-	}
-	i, err := strconv.ParseUint(string(b), 10, 64)
-	if err != nil {
-		return 0, err
+		return "", err
 	}
 
-	return i, nil
+	order := string(b)
+	if !datastorage.ValidateOrderId(order) {
+		return "", datastorage.ErrInvalidOrderFormat
+	}
+
+	return order, nil
 }

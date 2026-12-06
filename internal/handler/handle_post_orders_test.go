@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"net/http"
 	"net/http/httptest"
-	"strconv"
 	"testing"
 
 	"github.com/andidu/golang-practicum-project-01/internal/handler"
@@ -39,9 +38,9 @@ func TestHandlePostOrders(t *testing.T) {
 	user2Token := testutils.RegisterUser(t, httpTS, user2)
 
 	// Pre-create order ids:
-	validNewOrderId := uint64(4561261212345467)
-	validExistingOrderId := uint64(6145261212345467)
-	invalidOrderId := uint64(4561261212345464)
+	validNewOrderId := "4561261212345467"
+	validExistingOrderId := "6145261212345467"
+	invalidOrderId := "4561261212345464"
 
 	// Pre-populate server:
 	err := service.NewOrder(user1.Login, validExistingOrderId)
@@ -49,7 +48,7 @@ func TestHandlePostOrders(t *testing.T) {
 
 	type request struct {
 		token   string
-		orderId uint64
+		orderId string
 	}
 	type response struct {
 		code int
@@ -134,7 +133,7 @@ func TestHandlePostOrders(t *testing.T) {
 
 			headers := make(map[string]string)
 			headers["Authorization"] = tst.req.token
-			resp, _ := testutils.TestRequestWithHeaders(t, httpTS, method, "/api/user/orders", bytes.NewReader([]byte(strconv.FormatUint(tst.req.orderId, 10))), headers)
+			resp, _ := testutils.TestRequestWithHeaders(t, httpTS, method, "/api/user/orders", bytes.NewReader([]byte(tst.req.orderId)), headers)
 
 			assert.Equal(t, tst.res.code, resp.StatusCode)
 		})

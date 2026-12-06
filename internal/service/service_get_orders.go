@@ -1,8 +1,6 @@
 package service
 
 import (
-	"strconv"
-
 	"github.com/andidu/golang-practicum-project-01/internal/model/accrualorder"
 	"github.com/andidu/golang-practicum-project-01/internal/model/order"
 )
@@ -15,7 +13,7 @@ func (s GMService) GetOrders(userLogin string) ([]order.Order, error) {
 
 	orders := make([]order.Order, len(ordersIds))
 	for i, id := range ordersIds {
-		number := strconv.FormatUint(id, 10)
+		number := id
 		accrualOrder, err := s.acc.GetOrder(number)
 		if err != nil {
 			return nil, err

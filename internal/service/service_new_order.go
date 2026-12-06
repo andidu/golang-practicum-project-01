@@ -1,7 +1,7 @@
 package service
 
 // Register a new order in the system
-func (s GMService) NewOrder(userLogin string, id uint64) error {
+func (s GMService) NewOrder(userLogin string, id string) error {
 	ok := verifyOrderId(id)
 	if !ok {
 		return ErrInvalidOrderId
@@ -29,13 +29,14 @@ func (s GMService) NewOrder(userLogin string, id uint64) error {
 	return nil
 }
 
-func verifyOrderId(id uint64) bool {
-	var remainingNumber = id
-	var sum uint64 = 0
+func verifyOrderId(id string) bool {
+	number := []rune(id)
+	var index = len(number)
+	var sum uint = 0
 	var flag = false
 
-	for remainingNumber > 0 {
-		digit := remainingNumber % 10
+	for index > 0 {
+		digit := uint(number[index-1] - '0')
 		if flag {
 			digit *= 2
 			if digit > 9 {
@@ -43,7 +44,7 @@ func verifyOrderId(id uint64) bool {
 			}
 		}
 		sum += digit
-		remainingNumber /= 10
+		index -= 1
 		flag = !flag
 	}
 

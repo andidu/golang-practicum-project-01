@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
-	"strconv"
 	"testing"
 
 	"github.com/andidu/golang-practicum-project-01/internal/handler"
@@ -22,35 +21,35 @@ func TestHandleGetOrders(t *testing.T) {
 	secret := "fixed_secret_key"
 
 	// Pre-create order ids:
-	registeredOrderId := uint64(4561261212345467)
-	processingOrderId := uint64(6145261212345467)
-	invalidOrderId := uint64(6126451212345467)
-	processedOrderId := uint64(6126124512345467)
-	newOrderId := uint64(6126121245345467)
+	registeredOrderId := "4561261212345467"
+	processingOrderId := "6145261212345467"
+	invalidOrderId := "6126451212345467"
+	processedOrderId := "6126124512345467"
+	newOrderId := "6126121245345467"
 
 	registeredAccrualOrder := accrualorder.AccrualOrder{
-		Number: strconv.FormatUint(registeredOrderId, 10),
+		Number: registeredOrderId,
 		Status: accrualorder.REGISTERED,
 	}
 	processingAccrualOrder := accrualorder.AccrualOrder{
-		Number: strconv.FormatUint(processingOrderId, 10),
+		Number: processingOrderId,
 		Status: accrualorder.PROCESSING,
 	}
 	invalidAccrualOrder := accrualorder.AccrualOrder{
-		Number: strconv.FormatUint(invalidOrderId, 10),
+		Number: invalidOrderId,
 		Status: accrualorder.INVALID,
 	}
 	processedAccrualOrder := accrualorder.AccrualOrder{
-		Number:  strconv.FormatUint(processedOrderId, 10),
+		Number:  processedOrderId,
 		Status:  accrualorder.PROCESSED,
 		Accrual: 500,
 	}
 
 	accruals := make(map[string]accrualorder.AccrualOrder)
-	accruals[strconv.FormatUint(registeredOrderId, 10)] = registeredAccrualOrder
-	accruals[strconv.FormatUint(processingOrderId, 10)] = processingAccrualOrder
-	accruals[strconv.FormatUint(invalidOrderId, 10)] = invalidAccrualOrder
-	accruals[strconv.FormatUint(processedOrderId, 10)] = processedAccrualOrder
+	accruals[registeredOrderId] = registeredAccrualOrder
+	accruals[processingOrderId] = processingAccrualOrder
+	accruals[invalidOrderId] = invalidAccrualOrder
+	accruals[processedOrderId] = processedAccrualOrder
 
 	service := service.NewMockService(secret, accruals, map[string]error{})
 	handler := handler.NewHandler(service)
@@ -72,7 +71,7 @@ func TestHandleGetOrders(t *testing.T) {
 	user2Token := testutils.RegisterUser(t, httpTS, user2)
 
 	// Pre-populate server:
-	for _, id := range []uint64{
+	for _, id := range []string{
 		registeredOrderId, processingOrderId, invalidOrderId, processedOrderId, newOrderId,
 	} {
 		err := service.NewOrder(user1.Login, id)
@@ -107,7 +106,7 @@ func TestHandleGetOrders(t *testing.T) {
 					accrualorder.ConvertToOrderTesting(t, invalidAccrualOrder, ""),
 					accrualorder.ConvertToOrderTesting(t, processedAccrualOrder, ""),
 					{
-						Number: strconv.FormatUint(newOrderId, 10),
+						Number: newOrderId,
 						Status: order.NEW,
 					},
 				},
