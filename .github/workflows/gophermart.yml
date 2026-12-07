@@ -61,7 +61,7 @@ jobs:
 
       - name: Test
         env:
-          SECRET_KEY: "test-only-signing-key-123456789"
+          SECRET_KEY: "test-only-signing-key-1234567890"
         run: |
           gophermarttest \
             -test.v -test.run=^TestGophermart$ \
