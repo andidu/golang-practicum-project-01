@@ -152,7 +152,7 @@ func TestHandleGetWithdrawals(t *testing.T) {
 
 			headers := make(map[string]string)
 			headers["Authorization"] = tst.req.token
-			resp, body := testutils.TestRequestWithHeaders(t, httpTS, method, "/api/user/withdrawals", nil, headers)
+			resp := testutils.TestRequestWithHeaders(t, httpTS, method, "/api/user/withdrawals", nil, headers)
 
 			assert.Equal(t, tst.res.code, resp.StatusCode)
 
@@ -160,7 +160,7 @@ func TestHandleGetWithdrawals(t *testing.T) {
 				return
 			}
 
-			bodyBytes := []byte(body)
+			bodyBytes := resp.Body
 			var withdrawals []points.Withdrawal
 
 			err := json.Unmarshal(bodyBytes, &withdrawals)

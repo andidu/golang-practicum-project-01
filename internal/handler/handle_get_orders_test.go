@@ -163,7 +163,7 @@ func TestHandleGetOrders(t *testing.T) {
 
 			headers := make(map[string]string)
 			headers["Authorization"] = tst.req.token
-			resp, body := testutils.TestRequestWithHeaders(t, httpTS, method, "/api/user/orders", nil, headers)
+			resp := testutils.TestRequestWithHeaders(t, httpTS, method, "/api/user/orders", nil, headers)
 
 			assert.Equal(t, tst.res.code, resp.StatusCode)
 
@@ -171,7 +171,7 @@ func TestHandleGetOrders(t *testing.T) {
 				return
 			}
 
-			bodyBytes := []byte(body)
+			bodyBytes := resp.Body
 			var orders []order.Order
 
 			err := json.Unmarshal(bodyBytes, &orders)

@@ -120,7 +120,7 @@ func TestHandleLogin(t *testing.T) {
 			}
 			body, err := json.Marshal(tst.req)
 			require.NoError(t, err)
-			resp, _ := testutils.TestRequestWithBody(t, httpTS, method, "/api/user/login", bytes.NewReader(body))
+			resp := testutils.TestRequestWithBody(t, httpTS, method, "/api/user/login", bytes.NewReader(body))
 
 			assert.Equal(t, tst.res.code, resp.StatusCode)
 			if tst.res.isAuthHeaderEmpty {

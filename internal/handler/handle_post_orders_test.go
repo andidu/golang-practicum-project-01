@@ -133,7 +133,7 @@ func TestHandlePostOrders(t *testing.T) {
 
 			headers := make(map[string]string)
 			headers["Authorization"] = tst.req.token
-			resp, _ := testutils.TestRequestWithHeaders(t, httpTS, method, "/api/user/orders", bytes.NewReader([]byte(tst.req.orderID)), headers)
+			resp := testutils.TestRequestWithHeaders(t, httpTS, method, "/api/user/orders", bytes.NewReader([]byte(tst.req.orderID)), headers)
 
 			assert.Equal(t, tst.res.code, resp.StatusCode)
 		})

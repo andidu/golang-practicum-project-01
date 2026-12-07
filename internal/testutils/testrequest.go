@@ -9,12 +9,18 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+type TestResponse struct {
+	StatusCode int
+	Header     http.Header
+	Body       []byte
+}
+
 func TestRequest(
 	t *testing.T,
 	ts *httptest.Server,
 	method, path string,
-) (*http.Response, string) {
-	return TestRequestWithBody(t, ts, method, path, nil)
+) TestResponse {
+	return TestRequestWithHeaders(t, ts, method, path, nil, nil)
 }
 
 func TestRequestWithBody(
@@ -22,18 +28,8 @@ func TestRequestWithBody(
 	ts *httptest.Server,
 	method, path string,
 	body io.Reader,
-) (*http.Response, string) {
-	req, err := http.NewRequest(method, ts.URL+path, body)
-	require.NoError(t, err)
-
-	resp, err := ts.Client().Do(req)
-	require.NoError(t, err)
-	defer resp.Body.Close()
-
-	respBody, err := io.ReadAll(resp.Body)
-	require.NoError(t, err)
-
-	return resp, string(respBody)
+) TestResponse {
+	return TestRequestWithHeaders(t, ts, method, path, body, nil)
 }
 
 func TestRequestWithHeaders(
@@ -42,7 +38,7 @@ func TestRequestWithHeaders(
 	method, path string,
 	body io.Reader,
 	headers map[string]string,
-) (*http.Response, string) {
+) TestResponse {
 	req, err := http.NewRequest(method, ts.URL+path, body)
 	for header, value := range headers {
 		req.Header.Set(header, value)
@@ -56,5 +52,9 @@ func TestRequestWithHeaders(
 	respBody, err := io.ReadAll(resp.Body)
 	require.NoError(t, err)
 
-	return resp, string(respBody)
+	return TestResponse{
+		StatusCode: resp.StatusCode,
+		Header:     req.Header,
+		Body:       respBody,
+	}
 }

@@ -234,7 +234,7 @@ func TestHandleBalanceWithdraw(t *testing.T) {
 			historyBefore, err := service.GetWithdrawals(tst.req.login)
 			require.NoError(t, err)
 
-			resp, _ := testutils.TestRequestWithHeaders(t, httpTS, method, "/api/user/balance/withdraw", bytes.NewReader(body), headers)
+			resp := testutils.TestRequestWithHeaders(t, httpTS, method, "/api/user/balance/withdraw", bytes.NewReader(body), headers)
 
 			assert.Equal(t, tst.res.code, resp.StatusCode)
 

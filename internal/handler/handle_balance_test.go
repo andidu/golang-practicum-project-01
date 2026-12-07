@@ -114,11 +114,11 @@ func TestHandleBalance(t *testing.T) {
 
 			headers := make(map[string]string)
 			headers["Authorization"] = tst.req.token
-			resp, respBody := testutils.TestRequestWithHeaders(t, httpTS, method, "/api/user/balance", nil, headers)
+			resp := testutils.TestRequestWithHeaders(t, httpTS, method, "/api/user/balance", nil, headers)
 
 			assert.Equal(t, tst.res.code, resp.StatusCode)
 			if tst.req.balance != nil {
-				body := []byte(respBody)
+				body := resp.Body
 				var balance points.Points
 				err := json.Unmarshal(body, &balance)
 				assert.NoError(t, err)
