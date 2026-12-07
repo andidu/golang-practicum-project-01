@@ -316,6 +316,43 @@ func (db GMDB) GetWithdrawals(login string) ([]points.LocalWithdrawal, error) {
 	return res, nil
 }
 
+func (db GMDB) GetUnprocessedOrders() ([]localorder.LocalOrder, error) {
+	rows, err := db.db.Query(`SELECT id, status, COALESCE(points, 0), timestamp FROM orders
+		WHERE kind = 'accrual' AND status IN ('NEW', 'PROCESSING') ORDER BY timestamp DESC, id ASC;`)
+
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var res = make([]localorder.LocalOrder, 0)
+
+	for rows.Next() {
+		var number string
+		var status string
+		var accrual float64
+		var uploadedAt time.Time
+
+		err := rows.Scan(&number, &status, &accrual, &uploadedAt)
+		if err != nil {
+			return nil, err
+		}
+
+		res = append(res, localorder.LocalOrder{
+			Number:     number,
+			Status:     status,
+			Accrual:    accrual,
+			UploadedAt: uploadedAt,
+		})
+	}
+
+	if rows.Err() != nil {
+		return nil, rows.Err()
+	}
+
+	return res, nil
+}
+
 func (db GMDB) Close() {
 	if db.db != nil {
 		db.db.Close()

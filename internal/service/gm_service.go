@@ -16,13 +16,20 @@ type GMService struct {
 }
 
 func NewGMService(secretKey, dsn, accrualAddress string) (GMService, error) {
-	accManager := accrual.NewAccrualManager(
-		accrual.NewAccrualSystem(accrualAddress),
-	)
 	db, err := datastorage.NewDBStorage(dsn)
 	if err != nil {
 		return GMService{}, err
 	}
+
+	unprocessedOrders, err := db.GetUnprocessedOrders()
+	if err != nil {
+		db.Close()
+		return GMService{}, err
+	}
+
+	accManager := accrual.NewAccrualManager(
+		accrual.NewAccrualSystem(accrualAddress),
+	)
 
 	s := GMService{
 		store:      db,
@@ -30,6 +37,11 @@ func NewGMService(secretKey, dsn, accrualAddress string) (GMService, error) {
 		secretKey:  secretKey,
 	}
 
+	go func() {
+		for _, order := range unprocessedOrders {
+			accManager.RequestOrder(order.Number)
+		}
+	}()
 	go func() {
 		for order := range accManager.Orders {
 			s.updateOrder(order)
