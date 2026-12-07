@@ -16,20 +16,20 @@ func (h GMHandler) HandlePostOrders(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	orderId, err := parseOrderId(r)
+	orderID, err := parseOrderID(r)
 	if err != nil {
 		respondWithCode(w, http.StatusBadRequest)
 		return
 	}
 
-	err = h.service.NewOrder(login, orderId, time.Now())
+	err = h.service.NewOrder(login, orderID, time.Now())
 	if err == nil {
 		respondWithCode(w, http.StatusAccepted)
 		return
 	}
 
 	switch {
-	case errors.Is(err, service.ErrInvalidOrderId):
+	case errors.Is(err, service.ErrInvalidOrderID):
 		respondWithCode(w, http.StatusUnprocessableEntity)
 		return
 	case errors.Is(err, datastorage.ErrOrderDuplication):
@@ -44,14 +44,14 @@ func (h GMHandler) HandlePostOrders(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func parseOrderId(r *http.Request) (string, error) {
+func parseOrderID(r *http.Request) (string, error) {
 	b, err := io.ReadAll(r.Body)
 	if err != nil {
 		return "", err
 	}
 
 	order := string(b)
-	if !datastorage.ValidateOrderId(order) {
+	if !datastorage.ValidateOrderID(order) {
 		return "", datastorage.ErrInvalidOrderFormat
 	}
 

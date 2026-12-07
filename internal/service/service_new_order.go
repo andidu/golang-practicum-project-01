@@ -6,9 +6,9 @@ import (
 
 // Register a new order in the system
 func (s GMService) NewOrder(userLogin string, id string, timestamp time.Time) error {
-	ok := verifyOrderId(id)
+	ok := verifyOrderID(id)
 	if !ok {
-		return ErrInvalidOrderId
+		return ErrInvalidOrderID
 	}
 
 	err := s.store.NewOrder(id, userLogin, timestamp)
@@ -21,7 +21,7 @@ func (s GMService) NewOrder(userLogin string, id string, timestamp time.Time) er
 	return nil
 }
 
-func verifyOrderId(id string) bool {
+func verifyOrderID(id string) bool {
 	number := []rune(id)
 	var index = len(number)
 	var sum uint = 0

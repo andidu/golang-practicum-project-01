@@ -69,7 +69,7 @@ func parseOWithdrawRequestBody(r *http.Request) (withdrawRequestBody, error) {
 	if err != nil {
 		return withdrawRequestBody{}, datastorage.ErrInvalidRequest
 	}
-	if !datastorage.ValidateOrderId(body.Order) {
+	if !datastorage.ValidateOrderID(body.Order) {
 		return withdrawRequestBody{}, datastorage.ErrInvalidOrderFormat
 	}
 

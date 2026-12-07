@@ -10,7 +10,7 @@ func (s GMService) WithdrawPoints(login string, order string, price float64, tim
 	if price <= 0 {
 		return ErrNegativePrice
 	}
-	if !verifyOrderId(order) {
+	if !verifyOrderID(order) {
 		return datastorage.ErrInvalidOrderFormat
 	}
 	return s.store.WithdrawPoints(login, order, price, timestamp)

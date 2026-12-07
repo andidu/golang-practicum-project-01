@@ -65,25 +65,25 @@ func (s MockStorage) NewUser(login, password string) error {
 	return nil
 }
 
-func (s MockStorage) GetUserByOrder(orderId string) (string, bool, error) {
+func (s MockStorage) GetUserByOrder(orderID string) (string, bool, error) {
 	s.mutex.Lock()
 	defer s.mutex.Unlock()
-	if !ValidateOrderId(orderId) {
+	if !ValidateOrderID(orderID) {
 		return "", false, ErrInvalidOrderFormat
 	}
-	v, ok := s.orderMap[orderId]
+	v, ok := s.orderMap[orderID]
 	return v, ok, nil
 }
 
-func (s MockStorage) NewOrder(orderId, login string, timestamp time.Time) error {
+func (s MockStorage) NewOrder(orderID, login string, timestamp time.Time) error {
 	s.mutex.Lock()
 	defer s.mutex.Unlock()
 
-	if !ValidateOrderId(orderId) {
+	if !ValidateOrderID(orderID) {
 		return ErrInvalidOrderFormat
 	}
 
-	ordersLogin, ok := s.orderMap[orderId]
+	ordersLogin, ok := s.orderMap[orderID]
 
 	if ok && ordersLogin == login {
 		return ErrOrderReupload
@@ -93,9 +93,9 @@ func (s MockStorage) NewOrder(orderId, login string, timestamp time.Time) error 
 		return ErrOrderDuplication
 	}
 
-	s.orderMap[orderId] = login
-	s.localOrderMap[orderId] = localorder.LocalOrder{
-		Number:     orderId,
+	s.orderMap[orderID] = login
+	s.localOrderMap[orderID] = localorder.LocalOrder{
+		Number:     orderID,
 		Status:     order.NEW,
 		UploadedAt: timestamp,
 	}

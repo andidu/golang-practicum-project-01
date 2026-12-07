@@ -2,7 +2,7 @@ package datastorage
 
 import "time"
 
-func ValidateOrderId(id string) bool {
+func ValidateOrderID(id string) bool {
 	if len(id) == 0 {
 		return false
 	}

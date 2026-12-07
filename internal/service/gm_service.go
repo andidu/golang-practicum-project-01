@@ -53,7 +53,7 @@ func NewGMService(secretKey, dsn, accrualAddress string) (GMService, error) {
 
 var ErrInvalidCredsFormat = errors.New("both login and password must not be are empty")
 var ErrInvalidCreds = errors.New("invalid login+password pair")
-var ErrInvalidOrderId = errors.New("invalid order id")
+var ErrInvalidOrderID = errors.New("invalid order id")
 var ErrInternalStorage = errors.New("internal storage error")
 var ErrNegativePrice = errors.New("negative price is invalid")
 
