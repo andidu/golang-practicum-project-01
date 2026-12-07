@@ -5,22 +5,27 @@ import (
 	"io"
 	"net/http"
 	"strconv"
+	"time"
 
 	"github.com/andidu/golang-practicum-project-01/internal/model/accrualorder"
 )
 
 type AccrualSystem struct {
 	address string
+	client  *http.Client
 }
 
 func NewAccrualSystem(address string) AccrualSystem {
 	return AccrualSystem{
 		address: address,
+		client: &http.Client{
+			Timeout: 20 * time.Second,
+		},
 	}
 }
 
 func (a AccrualSystem) GetOrder(orderID string) (accrualorder.AccrualOrder, error) {
-	res, err := requestAccrualData(a.address, orderID)
+	res, err := requestAccrualData(a.client, a.address, orderID)
 	if err != nil {
 		return accrualorder.AccrualOrder{}, err
 	}
@@ -58,7 +63,7 @@ func (a AccrualSystem) GetOrder(orderID string) (accrualorder.AccrualOrder, erro
 	return ord, err
 }
 
-func requestAccrualData(accrualAddress string, orderID string) (*http.Response, error) {
+func requestAccrualData(client *http.Client, accrualAddress string, orderID string) (*http.Response, error) {
 	url := accrualAddress + "/api/orders/" + orderID
 
 	req, err := http.NewRequest(http.MethodGet, url, nil)
@@ -66,6 +71,6 @@ func requestAccrualData(accrualAddress string, orderID string) (*http.Response, 
 		return nil, err
 	}
 
-	res, err := http.DefaultClient.Do(req)
+	res, err := client.Do(req)
 	return res, err
 }
