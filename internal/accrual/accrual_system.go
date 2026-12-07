@@ -13,6 +13,12 @@ type AccrualSystem struct {
 	address string
 }
 
+func NewAccrualSystem(address string) AccrualSystem {
+	return AccrualSystem{
+		address: address,
+	}
+}
+
 func (a AccrualSystem) GetOrder(orderId string) (accrualorder.AccrualOrder, error) {
 	res, err := requestAccrualData(a.address, orderId)
 	if err != nil {

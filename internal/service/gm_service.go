@@ -7,12 +7,34 @@ import (
 	"github.com/andidu/golang-practicum-project-01/internal/accrual"
 	"github.com/andidu/golang-practicum-project-01/internal/datastorage"
 	"github.com/andidu/golang-practicum-project-01/internal/model/accrualorder"
+	"github.com/andidu/golang-practicum-project-01/internal/model/points"
 )
 
 type GMService struct {
 	store      datastorage.GMDataStorage
 	accManager accrual.AccrualManager
 	secretKey  string
+}
+
+func NewGMService(secretKey string, accrualAddress string) GMService {
+	accManager := accrual.NewAccrualManager(
+		accrual.NewAccrualSystem(accrualAddress),
+	)
+	db := datastorage.NewMockDataStorage(secretKey, map[string]points.Points{}, map[string][]points.LocalWithdrawal{})
+
+	s := GMService{
+		store:      db,
+		accManager: accManager,
+		secretKey:  secretKey,
+	}
+
+	go func() {
+		for order := range accManager.Orders {
+			s.updateOrder(order)
+		}
+	}()
+
+	return s
 }
 
 var ErrLoginTaken = errors.New("login is taken")

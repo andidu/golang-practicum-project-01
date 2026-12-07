@@ -22,7 +22,7 @@ func main() {
 		panic(err.Error())
 	}
 
-	service := service.NewMockService(flags.SecretKey, service.NewMockServiceData())
+	service := service.NewGMService(flags.SecretKey, flags.AccrualAddress)
 	handler := handler.NewHandler(service)
 	router := router.GMRouter(handler)
 
