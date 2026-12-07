@@ -20,10 +20,10 @@ type GMDataStorage interface {
 	NewUser(login, password string) error
 
 	// Gets the login of the user whom this order belongs to
-	GetUserByOrder(orderId string) (string, bool, error)
+	GetUserByOrder(orderID string) (string, bool, error)
 
 	// Adds a new order for given user
-	NewOrder(orderId string, login string, timestamp time.Time) error
+	NewOrder(orderID string, login string, timestamp time.Time) error
 
 	// Returns sorder orders of given user
 	GetOrdersByUser(login string) ([]localorder.LocalOrder, error)

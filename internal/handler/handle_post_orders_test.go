@@ -38,17 +38,17 @@ func TestHandlePostOrders(t *testing.T) {
 	user2Token := testutils.RegisterUser(t, httpTS, user2)
 
 	// Pre-create order ids:
-	validNewOrderId := "4561261212345467"
-	validExistingOrderId := "6145261212345467"
-	invalidOrderId := "4561261212345464"
+	validNewOrderID := "4561261212345467"
+	validExistingOrderID := "6145261212345467"
+	invalidOrderID := "4561261212345464"
 
 	// Pre-populate server:
-	err := service.NewOrder(user1.Login, validExistingOrderId, time.Now())
+	err := service.NewOrder(user1.Login, validExistingOrderID, time.Now())
 	require.NoError(t, err)
 
 	type request struct {
 		token   string
-		orderId string
+		orderID string
 	}
 	type response struct {
 		code int
@@ -65,7 +65,7 @@ func TestHandlePostOrders(t *testing.T) {
 			name: "happy path",
 			req: request{
 				token:   user1Token,
-				orderId: validNewOrderId,
+				orderID: validNewOrderID,
 			},
 			res: response{
 				code: http.StatusAccepted,
@@ -75,7 +75,7 @@ func TestHandlePostOrders(t *testing.T) {
 			name: "adding order again",
 			req: request{
 				token:   user1Token,
-				orderId: validExistingOrderId,
+				orderID: validExistingOrderID,
 			},
 			res: response{
 				code: http.StatusOK,
@@ -85,7 +85,7 @@ func TestHandlePostOrders(t *testing.T) {
 			name: "adding order that was registered by another user",
 			req: request{
 				token:   user2Token,
-				orderId: validExistingOrderId,
+				orderID: validExistingOrderID,
 			},
 			res: response{
 				code: http.StatusConflict,
@@ -95,7 +95,7 @@ func TestHandlePostOrders(t *testing.T) {
 			name: "invalid order",
 			req: request{
 				token:   user1Token,
-				orderId: invalidOrderId,
+				orderID: invalidOrderID,
 			},
 			res: response{
 				code: http.StatusUnprocessableEntity,
@@ -105,7 +105,7 @@ func TestHandlePostOrders(t *testing.T) {
 			name: "wrong method",
 			req: request{
 				token:   user1Token,
-				orderId: validNewOrderId,
+				orderID: validNewOrderID,
 			},
 			res: response{
 				code: http.StatusMethodNotAllowed,
@@ -116,7 +116,7 @@ func TestHandlePostOrders(t *testing.T) {
 			name: "invalid token",
 			req: request{
 				token:   "Invalid token",
-				orderId: validNewOrderId,
+				orderID: validNewOrderID,
 			},
 			res: response{
 				code: http.StatusUnauthorized,
@@ -133,7 +133,7 @@ func TestHandlePostOrders(t *testing.T) {
 
 			headers := make(map[string]string)
 			headers["Authorization"] = tst.req.token
-			resp, _ := testutils.TestRequestWithHeaders(t, httpTS, method, "/api/user/orders", bytes.NewReader([]byte(tst.req.orderId)), headers)
+			resp, _ := testutils.TestRequestWithHeaders(t, httpTS, method, "/api/user/orders", bytes.NewReader([]byte(tst.req.orderID)), headers)
 
 			assert.Equal(t, tst.res.code, resp.StatusCode)
 		})

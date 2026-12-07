@@ -8,7 +8,7 @@ import (
 )
 
 type Accrual interface {
-	GetOrder(orderId string) (accrualorder.AccrualOrder, error)
+	GetOrder(orderID string) (accrualorder.AccrualOrder, error)
 }
 
 var ErrInternalAccrual = errors.New("internal accrual error")

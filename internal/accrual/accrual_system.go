@@ -19,8 +19,8 @@ func NewAccrualSystem(address string) AccrualSystem {
 	}
 }
 
-func (a AccrualSystem) GetOrder(orderId string) (accrualorder.AccrualOrder, error) {
-	res, err := requestAccrualData(a.address, orderId)
+func (a AccrualSystem) GetOrder(orderID string) (accrualorder.AccrualOrder, error) {
+	res, err := requestAccrualData(a.address, orderID)
 	if err != nil {
 		return accrualorder.AccrualOrder{}, err
 	}
@@ -58,8 +58,8 @@ func (a AccrualSystem) GetOrder(orderId string) (accrualorder.AccrualOrder, erro
 	return ord, err
 }
 
-func requestAccrualData(accrualAddress string, orderId string) (*http.Response, error) {
-	url := accrualAddress + "/api/orders/" + orderId
+func requestAccrualData(accrualAddress string, orderID string) (*http.Response, error) {
+	url := accrualAddress + "/api/orders/" + orderID
 
 	req, err := http.NewRequest(http.MethodGet, url, nil)
 	if err != nil {

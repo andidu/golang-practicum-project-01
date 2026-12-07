@@ -16,13 +16,13 @@ func NewAccrualMock(orders map[string]accrualorder.AccrualOrder, failedOrders ma
 	}
 }
 
-func (a AccrualMock) GetOrder(orderId string) (accrualorder.AccrualOrder, error) {
-	r, ok := a.orders[orderId]
+func (a AccrualMock) GetOrder(orderID string) (accrualorder.AccrualOrder, error) {
+	r, ok := a.orders[orderID]
 	if ok {
 		return r, nil
 	}
 
-	err, ok := a.failedOrders[orderId]
+	err, ok := a.failedOrders[orderID]
 	if ok {
 		return accrualorder.AccrualOrder{}, err
 	}

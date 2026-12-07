@@ -10,7 +10,7 @@ import (
 
 type AccrualManager struct {
 	acc      Accrual
-	orderIds chan string
+	orderIDs chan string
 	Orders   chan accrualorder.AccrualOrder
 	cd       *cooldown
 }
@@ -18,12 +18,12 @@ type AccrualManager struct {
 const RateLimit = 4
 
 func NewAccrualManager(acc Accrual) AccrualManager {
-	orderIds := make(chan string, RateLimit*2)
+	orderIDs := make(chan string, RateLimit*2)
 	orders := make(chan accrualorder.AccrualOrder, RateLimit*2)
 
 	m := AccrualManager{
 		acc:      acc,
-		orderIds: orderIds,
+		orderIDs: orderIDs,
 		Orders:   orders,
 		cd: &cooldown{
 			mutex: &sync.Mutex{},
@@ -41,11 +41,11 @@ func NewAccrualManager(acc Accrual) AccrualManager {
 
 // Schedules order request
 func (m AccrualManager) RequestOrder(id string) {
-	m.orderIds <- id
+	m.orderIDs <- id
 }
 
 func (m AccrualManager) requestWorker() {
-	for id := range m.orderIds {
+	for id := range m.orderIDs {
 		m.Orders <- m.getAccrualOrder(id)
 	}
 }

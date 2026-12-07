@@ -102,12 +102,12 @@ func (db GMDB) NewUser(login, password string) error {
 	return err
 }
 
-func (db GMDB) GetUserByOrder(orderId string) (string, bool, error) {
-	row := db.db.QueryRow(GetUserByOrderQuery, orderId)
+func (db GMDB) GetUserByOrder(orderID string) (string, bool, error) {
+	row := db.db.QueryRow(GetUserByOrderQuery, orderID)
 	return parseLogin(row)
 }
 
-func (db GMDB) NewOrder(orderId string, login string, timestamp time.Time) error {
+func (db GMDB) NewOrder(orderID string, login string, timestamp time.Time) error {
 	tr, err := db.db.Begin()
 	if err != nil {
 		return err
@@ -115,7 +115,7 @@ func (db GMDB) NewOrder(orderId string, login string, timestamp time.Time) error
 	defer tr.Rollback()
 
 	// ON CONFLICT (id) DO NOTHING is used to prevent transaction abort so that we can return the correct error
-	res, err := tr.Exec("INSERT INTO orders (id, login, kind, status, timestamp) VALUES ($1, $2, 'accrual', 'NEW', $3) ON CONFLICT (id) DO NOTHING;", orderId, login, timestamp)
+	res, err := tr.Exec("INSERT INTO orders (id, login, kind, status, timestamp) VALUES ($1, $2, 'accrual', 'NEW', $3) ON CONFLICT (id) DO NOTHING;", orderID, login, timestamp)
 	if err != nil {
 		return err
 	}
@@ -125,7 +125,7 @@ func (db GMDB) NewOrder(orderId string, login string, timestamp time.Time) error
 		return err
 	}
 	if count <= 0 {
-		row := tr.QueryRow(GetUserByOrderQuery, orderId)
+		row := tr.QueryRow(GetUserByOrderQuery, orderID)
 		ordersLogin, ok, err := parseLogin(row)
 		if err != nil {
 			return err

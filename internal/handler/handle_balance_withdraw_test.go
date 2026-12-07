@@ -43,11 +43,11 @@ func TestHandleBalanceWithdraw(t *testing.T) {
 		Current: 100,
 	}
 	orderTime := time.Now().Add(-4 * time.Hour)
-	orderId := "6145261212345467"
+	orderID := "6145261212345467"
 	withdrawals := make(map[string][]points.LocalWithdrawal)
 	withdrawals[user1.Login] = []points.LocalWithdrawal{
 		{
-			Order:       orderId,
+			Order:       orderID,
 			Sum:         34.3,
 			ProcessedAt: orderTime,
 		},
@@ -63,17 +63,17 @@ func TestHandleBalanceWithdraw(t *testing.T) {
 	user3Token := testutils.RegisterUser(t, httpTS, user3)
 
 	// Pre-create order ids:
-	validNewOrderId := "4561261212345467"
-	invalidOrderId := "4561261212345465"
+	validNewOrderID := "4561261212345467"
+	invalidOrderID := "4561261212345465"
 
 	// Pre-populate server:
-	err := service.NewOrder(user1.Login, orderId, orderTime)
+	err := service.NewOrder(user1.Login, orderID, orderTime)
 	require.NoError(t, err)
 
 	type request struct {
 		token   string
 		login   string
-		orderId string
+		orderID string
 		sum     any
 	}
 	type response struct {
@@ -92,7 +92,7 @@ func TestHandleBalanceWithdraw(t *testing.T) {
 			req: request{
 				token:   user1Token,
 				login:   user1.Login,
-				orderId: validNewOrderId,
+				orderID: validNewOrderID,
 				sum:     10,
 			},
 			res: response{
@@ -104,7 +104,7 @@ func TestHandleBalanceWithdraw(t *testing.T) {
 			req: request{
 				token:   user1Token,
 				login:   user1.Login,
-				orderId: validNewOrderId,
+				orderID: validNewOrderID,
 				sum:     10.5,
 			},
 			res: response{
@@ -116,7 +116,7 @@ func TestHandleBalanceWithdraw(t *testing.T) {
 			req: request{
 				token:   user3Token,
 				login:   user3.Login,
-				orderId: validNewOrderId,
+				orderID: validNewOrderID,
 				sum:     10.5,
 			},
 			res: response{
@@ -128,7 +128,7 @@ func TestHandleBalanceWithdraw(t *testing.T) {
 			req: request{
 				token:   user2Token,
 				login:   user2.Login,
-				orderId: validNewOrderId,
+				orderID: validNewOrderID,
 				sum:     10.5,
 			},
 			res: response{
@@ -140,7 +140,7 @@ func TestHandleBalanceWithdraw(t *testing.T) {
 			req: request{
 				token:   user1Token,
 				login:   user1.Login,
-				orderId: validNewOrderId,
+				orderID: validNewOrderID,
 				sum:     1000,
 			},
 			res: response{
@@ -152,7 +152,7 @@ func TestHandleBalanceWithdraw(t *testing.T) {
 			req: request{
 				token:   user1Token,
 				login:   user1.Login,
-				orderId: validNewOrderId,
+				orderID: validNewOrderID,
 				sum:     "invalid",
 			},
 			res: response{
@@ -164,7 +164,7 @@ func TestHandleBalanceWithdraw(t *testing.T) {
 			req: request{
 				token:   user1Token,
 				login:   user1.Login,
-				orderId: orderId,
+				orderID: orderID,
 				sum:     10.4,
 			},
 			res: response{
@@ -176,7 +176,7 @@ func TestHandleBalanceWithdraw(t *testing.T) {
 			req: request{
 				token:   user1Token,
 				login:   user1.Login,
-				orderId: invalidOrderId,
+				orderID: invalidOrderID,
 				sum:     10.5,
 			},
 			res: response{
@@ -188,7 +188,7 @@ func TestHandleBalanceWithdraw(t *testing.T) {
 			req: request{
 				token:   user1Token,
 				login:   user1.Login,
-				orderId: validNewOrderId,
+				orderID: validNewOrderID,
 			},
 			res: response{
 				code: http.StatusMethodNotAllowed,
@@ -200,7 +200,7 @@ func TestHandleBalanceWithdraw(t *testing.T) {
 			req: request{
 				token:   "Invalid token",
 				login:   user1.Login,
-				orderId: validNewOrderId,
+				orderID: validNewOrderID,
 			},
 			res: response{
 				code: http.StatusUnauthorized,
@@ -222,7 +222,7 @@ func TestHandleBalanceWithdraw(t *testing.T) {
 				Order string `json:"order"`
 				Sum   any    `json:"sum"`
 			}{
-				Order: tst.req.orderId,
+				Order: tst.req.orderID,
 				Sum:   tst.req.sum,
 			})
 
@@ -260,7 +260,7 @@ func TestHandleBalanceWithdraw(t *testing.T) {
 				assert.InDelta(t, before.Withdrawn+amount, after.Withdrawn, 1e-9)
 
 				require.Len(t, historyAfter, len(historyBefore)+1)
-				assert.Equal(t, tst.req.orderId, historyAfter[0].Order)
+				assert.Equal(t, tst.req.orderID, historyAfter[0].Order)
 				assert.InDelta(t, amount, historyAfter[0].Sum, 1e-9)
 			} else {
 				assert.Equal(t, before, after)

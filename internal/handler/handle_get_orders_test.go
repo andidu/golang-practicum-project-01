@@ -24,35 +24,35 @@ func TestHandleGetOrders(t *testing.T) {
 	var testTime = time.Now()
 
 	// Pre-create order ids:
-	registeredOrderId := "4561261212345467"
-	processingOrderId := "6145261212345467"
-	invalidOrderId := "6126451212345467"
-	processedOrderId := "6126124512345467"
-	newOrderId := "6126121245345467"
+	registeredOrderID := "4561261212345467"
+	processingOrderID := "6145261212345467"
+	invalidOrderID := "6126451212345467"
+	processedOrderID := "6126124512345467"
+	newOrderID := "6126121245345467"
 
 	registeredAccrualOrder := accrualorder.AccrualOrder{
-		Number: registeredOrderId,
+		Number: registeredOrderID,
 		Status: accrualorder.REGISTERED,
 	}
 	processingAccrualOrder := accrualorder.AccrualOrder{
-		Number: processingOrderId,
+		Number: processingOrderID,
 		Status: accrualorder.PROCESSING,
 	}
 	invalidAccrualOrder := accrualorder.AccrualOrder{
-		Number: invalidOrderId,
+		Number: invalidOrderID,
 		Status: accrualorder.INVALID,
 	}
 	processedAccrualOrder := accrualorder.AccrualOrder{
-		Number:  processedOrderId,
+		Number:  processedOrderID,
 		Status:  accrualorder.PROCESSED,
 		Accrual: 500,
 	}
 
 	accruals := make(map[string]accrualorder.AccrualOrder)
-	accruals[registeredOrderId] = registeredAccrualOrder
-	accruals[processingOrderId] = processingAccrualOrder
-	accruals[invalidOrderId] = invalidAccrualOrder
-	accruals[processedOrderId] = processedAccrualOrder
+	accruals[registeredOrderID] = registeredAccrualOrder
+	accruals[processingOrderID] = processingAccrualOrder
+	accruals[invalidOrderID] = invalidAccrualOrder
+	accruals[processedOrderID] = processedAccrualOrder
 
 	service := service.NewMockService(secret, service.NewMockServiceData().WithOrders(accruals, map[string]error{}))
 	handler := handler.NewHandler(service)
@@ -75,7 +75,7 @@ func TestHandleGetOrders(t *testing.T) {
 
 	// Pre-populate server:
 	for i, id := range []string{
-		newOrderId, processedOrderId, invalidOrderId, processingOrderId, registeredOrderId,
+		newOrderID, processedOrderID, invalidOrderID, processingOrderID, registeredOrderID,
 	} {
 		err := service.NewOrder(user1.Login, id, testTime.Add(time.Duration(i-4)*time.Hour))
 		require.NoError(t, err)
@@ -109,7 +109,7 @@ func TestHandleGetOrders(t *testing.T) {
 					accrualorder.ConvertToOrderTesting(t, invalidAccrualOrder, datastorage.TimeToString(testTime.Add(-2*time.Hour))),
 					accrualorder.ConvertToOrderTesting(t, processedAccrualOrder, datastorage.TimeToString(testTime.Add(-3*time.Hour))),
 					{
-						Number:     newOrderId,
+						Number:     newOrderID,
 						Status:     order.NEW,
 						UploadedAt: datastorage.TimeToString(testTime.Add(-4 * time.Hour)),
 					},
