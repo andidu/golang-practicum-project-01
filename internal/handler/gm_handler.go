@@ -20,7 +20,7 @@ func NewHandler(service service.GMService) GMHandler {
 	}
 }
 
-type LoginFieldType = string
+type LoginFieldType string
 
 const LoginField = LoginFieldType("login")
 
