@@ -20,7 +20,9 @@ func NewHandler(service service.GMService) GMHandler {
 	}
 }
 
-const LoginField = "login"
+type LoginFieldType = string
+
+const LoginField = LoginFieldType("login")
 
 func respondWithCode(w http.ResponseWriter, code int) {
 	w.WriteHeader(code)

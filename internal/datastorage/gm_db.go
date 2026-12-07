@@ -267,7 +267,7 @@ func (db GMDB) WithdrawPoints(login string, order string, price float64, timesta
 		return ErrNotEnoughPoints
 	}
 
-	res, err = tr.Exec("INSERT INTO orders (id, login, kind, points, timestamp) VALUES ($1, $2, 'withdrawal', $3, $4);", order, login, price, timestamp)
+	_, err = tr.Exec("INSERT INTO orders (id, login, kind, points, timestamp) VALUES ($1, $2, 'withdrawal', $3, $4);", order, login, price, timestamp)
 
 	if checkIfUniqueViolation(err, "orders_pkey") {
 		return ErrOrderReupload
