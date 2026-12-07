@@ -14,10 +14,10 @@ func (s GMService) GetOrders(userLogin string) ([]order.Order, error) {
 	orders := make([]order.Order, len(localOrders))
 	for i, localOrder := range localOrders {
 		orders[i] = order.Order{
-			Number:      localOrder.Number,
-			Status:      localOrder.Status,
-			Accrual:     localOrder.Accrual,
-			Uploaded_at: datastorage.TimeToString(localOrder.Uploaded_at),
+			Number:     localOrder.Number,
+			Status:     localOrder.Status,
+			Accrual:    localOrder.Accrual,
+			UploadedAt: datastorage.TimeToString(localOrder.UploadedAt),
 		}
 	}
 

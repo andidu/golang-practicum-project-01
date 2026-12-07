@@ -39,6 +39,9 @@ type GMDataStorage interface {
 
 	// Get all sorted withdrawals
 	GetWithdrawals(login string) ([]points.LocalWithdrawal, error)
+
+	// Clean up all used resources
+	Close()
 }
 
 var ErrInvalidOrderFormat = errors.New("invalid order format")
@@ -46,3 +49,5 @@ var ErrOrderReupload = errors.New("user is trying to upload the same order twice
 var ErrOrderDuplication = errors.New("the order belongs to another user")
 var ErrNotEnoughPoints = errors.New("not enough points")
 var ErrInvalidRequest = errors.New("invalid request")
+var ErrLoginTaken = errors.New("error login taken")
+var ErrInvalidState = errors.New("invalid state")

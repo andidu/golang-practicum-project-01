@@ -7,7 +7,6 @@ import (
 	"github.com/andidu/golang-practicum-project-01/internal/accrual"
 	"github.com/andidu/golang-practicum-project-01/internal/datastorage"
 	"github.com/andidu/golang-practicum-project-01/internal/model/accrualorder"
-	"github.com/andidu/golang-practicum-project-01/internal/model/points"
 )
 
 type GMService struct {
@@ -16,11 +15,14 @@ type GMService struct {
 	secretKey  string
 }
 
-func NewGMService(secretKey string, accrualAddress string) GMService {
+func NewGMService(secretKey, dsn, accrualAddress string) (GMService, error) {
 	accManager := accrual.NewAccrualManager(
 		accrual.NewAccrualSystem(accrualAddress),
 	)
-	db := datastorage.NewMockDataStorage(secretKey, map[string]points.Points{}, map[string][]points.LocalWithdrawal{})
+	db, err := datastorage.NewDBStorage(dsn)
+	if err != nil {
+		return GMService{}, err
+	}
 
 	s := GMService{
 		store:      db,
@@ -34,10 +36,9 @@ func NewGMService(secretKey string, accrualAddress string) GMService {
 		}
 	}()
 
-	return s
+	return s, nil
 }
 
-var ErrLoginTaken = errors.New("login is taken")
 var ErrInvalidCredsFormat = errors.New("both login and password must not be are empty")
 var ErrInvalidCreds = errors.New("invalid login+password pair")
 var ErrInvalidOrderId = errors.New("invalid order id")

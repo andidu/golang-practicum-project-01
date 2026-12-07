@@ -19,10 +19,13 @@ func main() {
 
 	flags, err := config.ParseGMConfig()
 	if err != nil {
-		panic(err.Error())
+		panic(fmt.Sprintf("unable to parse config: %v", err))
 	}
 
-	service := service.NewGMService(flags.SecretKey, flags.AccrualAddress)
+	service, err := service.NewGMService(flags.SecretKey, flags.DBURI, flags.AccrualAddress)
+	if err != nil {
+		panic(fmt.Sprintf("unable to initialize service: %v", err))
+	}
 	handler := handler.NewHandler(service)
 	router := router.GMRouter(handler)
 

@@ -109,9 +109,9 @@ func TestHandleGetOrders(t *testing.T) {
 					accrualorder.ConvertToOrderTesting(t, invalidAccrualOrder, datastorage.TimeToString(testTime.Add(-2*time.Hour))),
 					accrualorder.ConvertToOrderTesting(t, processedAccrualOrder, datastorage.TimeToString(testTime.Add(-3*time.Hour))),
 					{
-						Number:      newOrderId,
-						Status:      order.NEW,
-						Uploaded_at: datastorage.TimeToString(testTime.Add(-4 * time.Hour)),
+						Number:     newOrderId,
+						Status:     order.NEW,
+						UploadedAt: datastorage.TimeToString(testTime.Add(-4 * time.Hour)),
 					},
 				},
 			},

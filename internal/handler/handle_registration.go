@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 
+	"github.com/andidu/golang-practicum-project-01/internal/datastorage"
 	"github.com/andidu/golang-practicum-project-01/internal/service"
 )
 
@@ -18,7 +19,7 @@ func (h GMHandler) HandleRegistration(w http.ResponseWriter, r *http.Request) {
 	token, err := h.service.NewUser(authData.Login, authData.Password)
 	if err != nil {
 		switch {
-		case errors.Is(err, service.ErrLoginTaken):
+		case errors.Is(err, datastorage.ErrLoginTaken):
 			respondWithCodeAndMessage(w, http.StatusConflict, fmt.Sprintf("Login '%s' is already taken. Please, use another login", authData.Login))
 			return
 		case errors.Is(err, service.ErrInvalidCredsFormat):

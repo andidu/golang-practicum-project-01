@@ -52,10 +52,10 @@ func ConvertToOrder(a AccrualOrder, uploadedAt string) (order.Order, error) {
 	}
 
 	return order.Order{
-		Number:      a.Number,
-		Status:      status,
-		Accrual:     a.Accrual,
-		Uploaded_at: uploadedAt,
+		Number:     a.Number,
+		Status:     status,
+		Accrual:    a.Accrual,
+		UploadedAt: uploadedAt,
 	}, nil
 }
 

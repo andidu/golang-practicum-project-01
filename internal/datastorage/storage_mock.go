@@ -95,9 +95,9 @@ func (s MockStorage) NewOrder(orderId, login string, timestamp time.Time) error 
 
 	s.orderMap[orderId] = login
 	s.localOrderMap[orderId] = localorder.LocalOrder{
-		Number:      orderId,
-		Status:      order.NEW,
-		Uploaded_at: timestamp,
+		Number:     orderId,
+		Status:     order.NEW,
+		UploadedAt: timestamp,
 	}
 	return nil
 }
@@ -115,7 +115,7 @@ func (s MockStorage) GetOrdersByUser(login string) ([]localorder.LocalOrder, err
 	}
 
 	sort.Slice(orders, func(i, j int) bool {
-		return orders[i].Uploaded_at.Compare(orders[j].Uploaded_at) > 0
+		return orders[i].UploadedAt.Compare(orders[j].UploadedAt) > 0
 	})
 
 	return orders, nil
@@ -143,10 +143,10 @@ func (s MockStorage) UpdateOrder(accuralOrder accrualorder.AccrualOrder) error {
 	}
 
 	s.localOrderMap[accuralOrder.Number] = localorder.LocalOrder{
-		Number:      current.Number,
-		Status:      status,
-		Accrual:     accuralOrder.Accrual,
-		Uploaded_at: current.Uploaded_at,
+		Number:     current.Number,
+		Status:     status,
+		Accrual:    accuralOrder.Accrual,
+		UploadedAt: current.UploadedAt,
 	}
 
 	return nil
@@ -208,4 +208,8 @@ func (s MockStorage) GetWithdrawals(login string) ([]points.LocalWithdrawal, err
 	defer s.mutex.Unlock()
 
 	return s.withdrawals[login], nil
+}
+
+func (s MockStorage) Close() {
+	// No-op
 }
