@@ -16,9 +16,7 @@ func (s GMService) NewOrder(userLogin string, id string, timestamp time.Time) er
 		return err
 	}
 
-	s.accManager.RequestOrder(id)
-
-	return nil
+	return s.accManager.RequestOrder(id)
 }
 
 func verifyOrderID(id string) bool {

@@ -1,6 +1,7 @@
 package accrual
 
 import (
+	"context"
 	"errors"
 	"sync"
 	"time"
@@ -9,6 +10,7 @@ import (
 )
 
 type AccrualManager struct {
+	ctx              context.Context
 	acc              Accrual
 	submitedOrderIds chan string
 	UpdatedOrders    chan accrualorder.AccrualOrder
@@ -22,13 +24,14 @@ type failedOrder struct {
 
 const requestWorkerCount = 4
 
-func NewAccrualManager(acc Accrual) AccrualManager {
+func NewAccrualManager(ctx context.Context, acc Accrual) AccrualManager {
 	schedulerOrderIDs := make(chan string, requestWorkerCount*2)
 	orders := make(chan accrualorder.AccrualOrder, requestWorkerCount*2)
 	workerOrderIDs := make(chan string, requestWorkerCount*2)
 	failedOrders := make(chan failedOrder, requestWorkerCount*2)
 
 	m := AccrualManager{
+		ctx:              ctx,
 		acc:              acc,
 		submitedOrderIds: schedulerOrderIDs,
 		UpdatedOrders:    orders,
@@ -38,12 +41,12 @@ func NewAccrualManager(acc Accrual) AccrualManager {
 	}
 
 	go func() {
-		startScheduler(schedulerOrderIDs, workerOrderIDs, failedOrders)
+		startScheduler(ctx, schedulerOrderIDs, workerOrderIDs, failedOrders)
 	}()
 
 	for range requestWorkerCount {
 		go func() {
-			m.requestWorker(workerOrderIDs, failedOrders)
+			m.requestWorker(ctx, workerOrderIDs, failedOrders)
 		}()
 	}
 
@@ -51,13 +54,23 @@ func NewAccrualManager(acc Accrual) AccrualManager {
 }
 
 // Schedules order request
-func (m AccrualManager) RequestOrder(id string) {
-	m.submitedOrderIds <- id
+func (m AccrualManager) RequestOrder(id string) error {
+	select {
+	case <-m.ctx.Done():
+		return m.ctx.Err()
+	case m.submitedOrderIds <- id:
+		return nil
+	}
 }
 
-func (m AccrualManager) requestWorker(orderIDs chan string, failedOrders chan failedOrder) {
-	for id := range orderIDs {
-		m.processAccrualOrder(id, failedOrders)
+func (m AccrualManager) requestWorker(ctx context.Context, orderIDs chan string, failedOrders chan failedOrder) {
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case id := <-orderIDs:
+			m.processAccrualOrder(id, failedOrders)
+		}
 	}
 }
 
@@ -69,7 +82,11 @@ func (m AccrualManager) processAccrualOrder(id string, failedOrders chan failedO
 		if m.cd.until.After(time.Now()) {
 			duration := time.Until(m.cd.until)
 			m.cd.mutex.Unlock()
-			time.Sleep(duration)
+			select {
+			case <-m.ctx.Done():
+				return
+			case <-time.NewTimer(duration).C:
+			}
 		} else {
 			m.cd.mutex.Unlock()
 			break
@@ -80,6 +97,9 @@ func (m AccrualManager) processAccrualOrder(id string, failedOrders chan failedO
 	var err error
 
 	accrualOrder, err = m.getAccrualOrderOrError(id)
+	if m.ctx.Err() != nil {
+		return
+	}
 
 	var rateLimitErr *ErrAccrualRateLimit
 	isRateLimitError := errors.As(err, &rateLimitErr)
@@ -94,24 +114,36 @@ func (m AccrualManager) processAccrualOrder(id string, failedOrders chan failedO
 
 	if err == nil && accrualOrder.Number != "" {
 		if accrualOrder.Status == accrualorder.INVALID || accrualOrder.Status == accrualorder.PROCESSED {
-			m.UpdatedOrders <- accrualOrder
+			select {
+			case <-m.ctx.Done():
+				return
+			case m.UpdatedOrders <- accrualOrder:
+			}
 			return
 		}
-		m.UpdatedOrders <- accrualOrder
+		select {
+		case <-m.ctx.Done():
+			return
+		case m.UpdatedOrders <- accrualOrder:
+		}
 	}
 
-	failedOrders <- failedOrder{
+	select {
+	case <-m.ctx.Done():
+		return
+	case failedOrders <- failedOrder{
 		id:   id,
 		time: time.Now().Add(500 * time.Millisecond),
+	}:
 	}
 
 }
 
 func (m AccrualManager) getAccrualOrderOrError(id string) (accrualorder.AccrualOrder, error) {
-	return m.acc.GetOrder(id)
+	return m.acc.GetOrder(m.ctx, id)
 }
 
-func startScheduler(schedulerOrderIDs, workerOrderIDs chan string, failedOrders chan failedOrder) {
+func startScheduler(ctx context.Context, schedulerOrderIDs, workerOrderIDs chan string, failedOrders chan failedOrder) {
 	var pendingMap = make(map[string]time.Time)
 	var sendPendingWork chan string
 
@@ -160,6 +192,8 @@ func startScheduler(schedulerOrderIDs, workerOrderIDs chan string, failedOrders 
 		case sendPendingWork <- earliestWorkId:
 			delete(pendingMap, earliestWorkId)
 		case <-timerChannel:
+		case <-ctx.Done():
+			return
 		}
 	}
 }

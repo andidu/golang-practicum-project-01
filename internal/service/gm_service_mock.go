@@ -1,6 +1,8 @@
 package service
 
 import (
+	"context"
+
 	"github.com/andidu/golang-practicum-project-01/internal/accrual"
 	"github.com/andidu/golang-practicum-project-01/internal/datastorage"
 	"github.com/andidu/golang-practicum-project-01/internal/model/accrualorder"
@@ -52,10 +54,12 @@ func (m MockServiceData) WithWithdrawals(withdrawals map[string][]points.LocalWi
 
 // Create a new mocked GMService
 func NewMockService(secretKey string, data MockServiceData) GMService {
-	accManager := accrual.NewAccrualManager(accrual.NewAccrualMock(data.accrualOrders, data.failedAccrualOrders))
+	var ctx = context.Background()
+	accManager := accrual.NewAccrualManager(ctx, accrual.NewAccrualMock(data.accrualOrders, data.failedAccrualOrders))
 	db := datastorage.NewMockDataStorage(secretKey, data.balance, data.withdrawals)
 
 	s := GMService{
+		ctx:        ctx,
 		store:      db,
 		accManager: accManager,
 		secretKey:  secretKey,

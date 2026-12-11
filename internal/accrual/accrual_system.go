@@ -1,6 +1,7 @@
 package accrual
 
 import (
+	"context"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -24,8 +25,8 @@ func NewAccrualSystem(address string) AccrualSystem {
 	}
 }
 
-func (a AccrualSystem) GetOrder(orderID string) (accrualorder.AccrualOrder, error) {
-	res, err := requestAccrualData(a.client, a.address, orderID)
+func (a AccrualSystem) GetOrder(ctx context.Context, orderID string) (accrualorder.AccrualOrder, error) {
+	res, err := requestAccrualData(ctx, a.client, a.address, orderID)
 	if err != nil {
 		return accrualorder.AccrualOrder{}, err
 	}
@@ -63,10 +64,10 @@ func (a AccrualSystem) GetOrder(orderID string) (accrualorder.AccrualOrder, erro
 	return ord, err
 }
 
-func requestAccrualData(client *http.Client, accrualAddress string, orderID string) (*http.Response, error) {
+func requestAccrualData(ctx context.Context, client *http.Client, accrualAddress string, orderID string) (*http.Response, error) {
 	url := accrualAddress + "/api/orders/" + orderID
 
-	req, err := http.NewRequest(http.MethodGet, url, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return nil, err
 	}

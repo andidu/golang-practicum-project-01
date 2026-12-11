@@ -1,6 +1,8 @@
 package accrual
 
 import (
+	"context"
+
 	"github.com/andidu/golang-practicum-project-01/internal/model/accrualorder"
 )
 
@@ -16,7 +18,7 @@ func NewAccrualMock(orders map[string]accrualorder.AccrualOrder, failedOrders ma
 	}
 }
 
-func (a AccrualMock) GetOrder(orderID string) (accrualorder.AccrualOrder, error) {
+func (a AccrualMock) GetOrder(ctx context.Context, orderID string) (accrualorder.AccrualOrder, error) {
 	r, ok := a.orders[orderID]
 	if ok {
 		return r, nil

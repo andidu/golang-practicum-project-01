@@ -1,6 +1,7 @@
 package accrual
 
 import (
+	"context"
 	"errors"
 	"fmt"
 
@@ -8,7 +9,7 @@ import (
 )
 
 type Accrual interface {
-	GetOrder(orderID string) (accrualorder.AccrualOrder, error)
+	GetOrder(ctx context.Context, orderID string) (accrualorder.AccrualOrder, error)
 }
 
 var ErrInternalAccrual = errors.New("internal accrual error")

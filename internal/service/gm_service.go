@@ -1,6 +1,7 @@
 package service
 
 import (
+	"context"
 	"errors"
 	"time"
 
@@ -10,12 +11,13 @@ import (
 )
 
 type GMService struct {
+	ctx        context.Context
 	store      datastorage.GMDataStorage
 	accManager accrual.AccrualManager
 	secretKey  string
 }
 
-func NewGMService(secretKey, dsn, accrualAddress string) (GMService, error) {
+func NewGMService(ctx context.Context, secretKey, dsn, accrualAddress string) (GMService, error) {
 	db, err := datastorage.NewDBStorage(dsn)
 	if err != nil {
 		return GMService{}, err
@@ -28,10 +30,11 @@ func NewGMService(secretKey, dsn, accrualAddress string) (GMService, error) {
 	}
 
 	accManager := accrual.NewAccrualManager(
-		accrual.NewAccrualSystem(accrualAddress),
+		ctx, accrual.NewAccrualSystem(accrualAddress),
 	)
 
 	s := GMService{
+		ctx:        ctx,
 		store:      db,
 		accManager: accManager,
 		secretKey:  secretKey,
@@ -39,12 +42,20 @@ func NewGMService(secretKey, dsn, accrualAddress string) (GMService, error) {
 
 	go func() {
 		for _, order := range unprocessedOrders {
-			accManager.RequestOrder(order.Number)
+			err := accManager.RequestOrder(order.Number)
+			if err != nil {
+				return
+			}
 		}
 	}()
 	go func() {
-		for order := range accManager.UpdatedOrders {
-			s.updateOrder(order)
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case order := <-accManager.UpdatedOrders:
+				s.updateOrder(order)
+			}
 		}
 	}()
 
@@ -66,6 +77,11 @@ func (s GMService) updateOrder(order accrualorder.AccrualOrder) {
 		if err == nil {
 			return
 		}
-		time.Sleep(500 * time.Millisecond)
+
+		select {
+		case <-s.ctx.Done():
+			return
+		case <-time.NewTimer(500 * time.Millisecond).C:
+		}
 	}
 }
