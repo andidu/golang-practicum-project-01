@@ -54,7 +54,7 @@ func TestRequestWithHeaders(
 
 	return TestResponse{
 		StatusCode: resp.StatusCode,
-		Header:     req.Header,
+		Header:     resp.Header,
 		Body:       respBody,
 	}
 }
