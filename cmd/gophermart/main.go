@@ -4,8 +4,6 @@ import (
 	"context"
 	"fmt"
 	"net/http"
-	"os/signal"
-	"syscall"
 
 	"github.com/andidu/golang-practicum-project-01/internal/config"
 	"github.com/andidu/golang-practicum-project-01/internal/handler"
@@ -25,10 +23,7 @@ func main() {
 		panic(fmt.Sprintf("unable to parse config: %v", err))
 	}
 
-	var ctx, stop = signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
-	defer stop()
-
-	service, err := service.NewGMService(ctx, flags.SecretKey, flags.DBURI, flags.AccrualAddress)
+	service, err := service.NewGMService(context.Background(), flags.SecretKey, flags.DBURI, flags.AccrualAddress)
 	if err != nil {
 		panic(fmt.Sprintf("unable to initialize service: %v", err))
 	}
