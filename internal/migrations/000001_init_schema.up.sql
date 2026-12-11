@@ -1,6 +1,7 @@
 CREATE TABLE users (
     login VARCHAR(64) PRIMARY KEY,
-    password VARCHAR(64) NOT NULL,
+    password_hash BYTEA NOT NULL,
+    password_salt BYTEA NOT NULL,
     points_current NUMERIC NOT NULL DEFAULT 0 
         CHECK (points_current >= 0),
     points_withdrawn NUMERIC NOT NULL DEFAULT 0 

@@ -1,6 +1,7 @@
 package datastorage
 
 import (
+	"crypto/subtle"
 	"database/sql"
 	"errors"
 	"time"
@@ -69,17 +70,19 @@ const (
 )
 
 func (db GMDB) VerifyPassword(login, password string) (bool, error) {
-	row := db.db.QueryRow("SELECT password FROM users WHERE login = $1;", login)
+	row := db.db.QueryRow("SELECT password_hash, password_salt FROM users WHERE login = $1;", login)
 
-	var storedPass string
-	err := row.Scan(&storedPass)
+	var passHash, passSalt []byte
+	err := row.Scan(&passHash, &passSalt)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return false, nil
 		}
 		return false, err
 	}
-	return storedPass == password, nil
+
+	providedPassHash := getSecureHash(password, passSalt)
+	return subtle.ConstantTimeCompare(passHash, providedPassHash) == 1, nil
 }
 
 func (db GMDB) DoesUserExist(login string) (bool, error) {
@@ -94,8 +97,12 @@ func (db GMDB) DoesUserExist(login string) (bool, error) {
 }
 
 func (db GMDB) NewUser(login, password string) error {
-	_, err := db.db.Exec("INSERT INTO users (login, password) VALUES ($1, $2);", login, password)
+	passHash, passSalt, err := generateSecureHash(password)
+	if err != nil || passHash == nil || passSalt == nil {
+		return errInternal
+	}
 
+	_, err = db.db.Exec("INSERT INTO users (login, password_hash, password_salt) VALUES ($1, $2, $3);", login, passHash, passSalt)
 	if checkIfUniqueViolation(err, "users_pkey") {
 		return ErrLoginTaken
 	}
