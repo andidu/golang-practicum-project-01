@@ -154,7 +154,7 @@ func startScheduler(ctx context.Context, schedulerOrderIDs, workerOrderIDs chan 
 	defer timer.Stop()
 
 	for {
-		var earliestWorkTime time.Time = time.Now()
+		var earliestWorkTime = time.Now()
 		var earliestWorkID string
 		for id, workTime := range pendingMap {
 			if earliestWorkID == "" {
