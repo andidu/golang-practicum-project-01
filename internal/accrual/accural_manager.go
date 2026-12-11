@@ -15,11 +15,11 @@ type AccrualManager struct {
 	cd       *cooldown
 }
 
-const RateLimit = 4
+const requestWorkerCount = 4
 
 func NewAccrualManager(acc Accrual) AccrualManager {
-	orderIDs := make(chan string, RateLimit*2)
-	orders := make(chan accrualorder.AccrualOrder, RateLimit*2)
+	orderIDs := make(chan string, requestWorkerCount*2)
+	orders := make(chan accrualorder.AccrualOrder, requestWorkerCount*2)
 
 	m := AccrualManager{
 		acc:      acc,
@@ -30,7 +30,7 @@ func NewAccrualManager(acc Accrual) AccrualManager {
 		},
 	}
 
-	for range RateLimit {
+	for range requestWorkerCount {
 		go func() {
 			m.requestWorker()
 		}()
