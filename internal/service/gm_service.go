@@ -43,7 +43,7 @@ func NewGMService(secretKey, dsn, accrualAddress string) (GMService, error) {
 		}
 	}()
 	go func() {
-		for order := range accManager.Orders {
+		for order := range accManager.UpdatedOrders {
 			s.updateOrder(order)
 		}
 	}()

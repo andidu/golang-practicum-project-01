@@ -62,7 +62,7 @@ func NewMockService(secretKey string, data MockServiceData) GMService {
 	}
 
 	go func() {
-		for order := range accManager.Orders {
+		for order := range accManager.UpdatedOrders {
 			s.updateOrder(order)
 		}
 	}()
