@@ -12,7 +12,7 @@ import (
 type AccrualManager struct {
 	ctx              context.Context
 	acc              Accrual
-	submitedOrderIds chan string
+	submitedOrderIDs chan string
 	UpdatedOrders    chan accrualorder.AccrualOrder
 	cd               *cooldown
 }
@@ -33,7 +33,7 @@ func NewAccrualManager(ctx context.Context, acc Accrual) AccrualManager {
 	m := AccrualManager{
 		ctx:              ctx,
 		acc:              acc,
-		submitedOrderIds: schedulerOrderIDs,
+		submitedOrderIDs: schedulerOrderIDs,
 		UpdatedOrders:    orders,
 		cd: &cooldown{
 			mutex: &sync.Mutex{},
@@ -58,7 +58,7 @@ func (m AccrualManager) RequestOrder(id string) error {
 	select {
 	case <-m.ctx.Done():
 		return m.ctx.Err()
-	case m.submitedOrderIds <- id:
+	case m.submitedOrderIDs <- id:
 		return nil
 	}
 }
@@ -155,16 +155,16 @@ func startScheduler(ctx context.Context, schedulerOrderIDs, workerOrderIDs chan 
 
 	for {
 		var earliestWorkTime time.Time = time.Now()
-		var earliestWorkId string
+		var earliestWorkID string
 		for id, workTime := range pendingMap {
-			if earliestWorkId == "" {
-				earliestWorkId = id
+			if earliestWorkID == "" {
+				earliestWorkID = id
 				earliestWorkTime = workTime
 				continue
 			}
 
 			if workTime.Before(earliestWorkTime) {
-				earliestWorkId = id
+				earliestWorkID = id
 				earliestWorkTime = workTime
 			}
 		}
@@ -173,7 +173,7 @@ func startScheduler(ctx context.Context, schedulerOrderIDs, workerOrderIDs chan 
 		sendPendingWork = nil
 		timerChannel = nil
 
-		if earliestWorkId != "" {
+		if earliestWorkID != "" {
 			delay := time.Until(earliestWorkTime)
 
 			if delay <= 0 {
@@ -185,12 +185,12 @@ func startScheduler(ctx context.Context, schedulerOrderIDs, workerOrderIDs chan 
 		}
 
 		select {
-		case newOrderId := <-schedulerOrderIDs:
-			pendingMap[newOrderId] = time.Now()
+		case newOrderID := <-schedulerOrderIDs:
+			pendingMap[newOrderID] = time.Now()
 		case failedOrder := <-failedOrders:
 			pendingMap[failedOrder.id] = failedOrder.time
-		case sendPendingWork <- earliestWorkId:
-			delete(pendingMap, earliestWorkId)
+		case sendPendingWork <- earliestWorkID:
+			delete(pendingMap, earliestWorkID)
 		case <-timerChannel:
 		case <-ctx.Done():
 			return
